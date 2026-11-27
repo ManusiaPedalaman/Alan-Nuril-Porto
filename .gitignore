@@ -40,3 +40,9 @@ yarn-error.log*
 .idea/
 .vscode/
 Thumbs.db
+
+# TypeScript Build Cache
+*.tsbuildinfo
+
+# Local Personal Notes
+TEMPLATE_BALASAN_CHAT_WA.md
