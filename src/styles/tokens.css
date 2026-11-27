@@ -1,0 +1,84 @@
+:root {
+  /* Palette - Minimalist Creative Developer Awwwards Dark UI */
+  --bg-primary: #000000;
+  --bg-secondary: #060608;
+  --bg-elevated: #0b0b0e;
+  --bg-card: rgba(14, 14, 18, 0.72);
+  --bg-card-hover: rgba(24, 24, 30, 0.88);
+  --bg-glass: rgba(12, 12, 15, 0.68);
+
+  /* Hairline Brutalist Borders */
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-medium: rgba(255, 255, 255, 0.18);
+  --border-active: #ffffff;
+  --border-glow: rgba(255, 255, 255, 0.35);
+
+  /* Subtle Studio Accents */
+  --accent-cyan: #e2e8f0;
+  --accent-indigo: #6366f1;
+  --accent-purple: #a855f7;
+  --accent-emerald: #10b981;
+  --accent-rose: #f43f5e;
+  --aurora-left: #9ca3af;
+  --aurora-right: #f4a26b;
+
+  /* Gradients */
+  --gradient-brand: linear-gradient(135deg, #ffffff 0%, #a1a1aa 100%);
+  --gradient-glow: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.08), transparent 70%);
+  --gradient-card: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
+
+  /* Text Hierarchy */
+  --text-primary: #ffffff;
+  --text-secondary: #a1a1aa;
+  --text-muted: #52525b;
+  --text-subtle: rgba(255, 255, 255, 0.44);
+  --text-watermark: rgba(255, 255, 255, 0.042);
+  --text-accent: #ffffff;
+  --btn-primary-bg: #ffffff;
+  --btn-primary-fg: #000000;
+
+  /* Typography - Unified Custom Ragick Branding Typeface */
+  --font-display: var(--font-ragick), 'Ragick', sans-serif;
+  --font-grotesk: var(--font-ragick), 'Ragick', sans-serif;
+  --font-sans: var(--font-ragick), 'Ragick', sans-serif;
+  --font-mono: var(--font-ragick), 'Ragick', sans-serif;
+
+  /* Layout & Spacing */
+  --max-width: 1120px;
+  --max-width-narrow: 880px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-full: 9999px;
+
+  /* Shadows & Blurs */
+  --shadow-subtle: 0 8px 30px rgba(0, 0, 0, 0.65);
+  --shadow-glow: 0 0 40px rgba(255, 255, 255, 0.08);
+  --shadow-card: 0 24px 60px -15px rgba(0, 0, 0, 0.85);
+  --blur-glass: blur(18px);
+
+  /* Transitions */
+  --transition-fast: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-normal: 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-slow: 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme='light'] {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f6f6f9;
+  --bg-elevated: #ffffff;
+  --bg-card: rgba(255, 255, 255, 0.85);
+  --bg-card-hover: rgba(244, 244, 248, 0.95);
+  --bg-glass: rgba(255, 255, 255, 0.82);
+  --border-subtle: rgba(0, 0, 0, 0.09);
+  --border-medium: rgba(0, 0, 0, 0.16);
+  --border-active: #09090b;
+  --text-primary: #09090b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+  --text-subtle: rgba(9, 9, 11, 0.58);
+  --text-watermark: rgba(9, 9, 11, 0.045);
+  --text-accent: #09090b;
+  --btn-primary-bg: #09090b;
+  --btn-primary-fg: #ffffff;
+}
