@@ -174,8 +174,8 @@ const DICTIONARY: Record<Language, Translations> = {
     contact_network_error: 'Network error. Please verify your internet connection.',
 
     footer_rights: 'All rights reserved.',
-    footer_viewer_single: 'Viewer',
-    footer_viewer_plural: 'Viewers',
+    footer_viewer_single: 'View',
+    footer_viewer_plural: 'Views',
     lanyard_cursor_drag: 'DRAG',
     lanyard_greeting: "Hi, I'm",
     lanyard_role: 'Creative Developer',

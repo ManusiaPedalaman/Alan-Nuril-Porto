@@ -7,32 +7,42 @@ import { BrandMark } from '@/components/ui/BrandMark';
 import { useLanguage } from '@/context/LanguageContext';
 import { useViewportActive } from '@/hooks/useViewportActive';
 
+const VIEW_COUNT_STORAGE_KEY = 'andm_view_counted_at';
+const VIEW_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+
+function formatCompactUnit(value: number, suffix: string, language: 'en' | 'id'): string {
+  const rounded = value >= 100 ? Math.round(value).toString() : value.toFixed(1).replace(/\.0$/, '');
+  const formatted = language === 'id' ? rounded.replace('.', ',') : rounded;
+  return `${formatted}${suffix}`;
+}
+
+function formatViewsCount(count: number, language: 'en' | 'id'): string {
+  if (count >= 1_000_000_000) {
+    return language === 'id' ? '1M' : '1B';
+  }
+  if (count >= 1_000_000) {
+    return formatCompactUnit(count / 1_000_000, language === 'id' ? 'Jt' : 'M', language);
+  }
+  if (count >= 1_000) {
+    return formatCompactUnit(count / 1_000, 'K', language);
+  }
+  return String(count);
+}
+
 export function Footer({ showLanyard = true }: { showLanyard?: boolean }) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const { ref: footerRef, isActive } = useViewportActive<HTMLElement>();
   const [viewersCount, setViewersCount] = useState<number>(1);
   const [currentYear, setCurrentYear] = useState<number>(() => new Date().getFullYear());
 
-  // Real-time Year & Presence Detection across API, visibility, beacon leave & Cross-Tab BroadcastChannel
+  // Persistent Total Views Tracking (1 count per browser per 24h) & Cross-Tab Sync
   useEffect(() => {
     let isMounted = true;
-
-    // Unique session ID for this browser tab
-    let tabId = '';
-    try {
-      tabId = sessionStorage.getItem('andm_tab_id') || '';
-      if (!tabId) {
-        tabId = 'tab_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now();
-        sessionStorage.setItem('andm_tab_id', tabId);
-      }
-    } catch {
-      tabId = 'tab_' + Math.random().toString(36).slice(2, 10);
-    }
 
     let bc: BroadcastChannel | null = null;
     try {
       if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
-        bc = new BroadcastChannel('andm_realtime_presence');
+        bc = new BroadcastChannel('andm_total_views');
         bc.onmessage = (e) => {
           if (e.data?.type === 'count' && typeof e.data.viewers === 'number' && isMounted) {
             setViewersCount(e.data.viewers);
@@ -43,19 +53,34 @@ export function Footer({ showLanyard = true }: { showLanyard?: boolean }) {
       // ignore
     }
 
-    // Ping API Presence
-    const pingPresence = async () => {
+    const recordOrFetchViews = async () => {
+      let shouldIncrement = true;
+      try {
+        const lastCountedRaw = localStorage.getItem(VIEW_COUNT_STORAGE_KEY);
+        const lastCountedAt = lastCountedRaw ? Number(lastCountedRaw) : 0;
+        if (Number.isFinite(lastCountedAt) && Date.now() - lastCountedAt < VIEW_COOLDOWN_MS) {
+          shouldIncrement = false;
+        }
+      } catch {
+        // localStorage unavailable (e.g., strict private mode); allow GET/POST cleanly
+      }
+
       try {
         const res = await fetch('/api/viewers', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sessionId: tabId }),
+          method: shouldIncrement ? 'POST' : 'GET',
           cache: 'no-store',
         });
         if (res.ok) {
           const data = await res.json();
           if (typeof data.viewers === 'number' && data.viewers >= 1 && isMounted) {
             setViewersCount(data.viewers);
+            if (shouldIncrement) {
+              try {
+                localStorage.setItem(VIEW_COUNT_STORAGE_KEY, String(Date.now()));
+              } catch {
+                // ignore storage write errors
+              }
+            }
             try {
               bc?.postMessage({ type: 'count', viewers: data.viewers });
             } catch {
@@ -64,25 +89,7 @@ export function Footer({ showLanyard = true }: { showLanyard?: boolean }) {
           }
         }
       } catch {
-        // Fallback to local tab tracking
-      }
-    };
-
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        pingPresence();
-      }
-    };
-
-    const handleLeave = () => {
-      try {
-        const payload = JSON.stringify({ sessionId: tabId, action: 'leave' });
-        if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
-          const blob = new Blob([payload], { type: 'application/json' });
-          navigator.sendBeacon('/api/viewers', blob);
-        }
-      } catch {
-        // ignore
+        // Keep fallback 1 on offline/network failure
       }
     };
 
@@ -94,24 +101,12 @@ export function Footer({ showLanyard = true }: { showLanyard?: boolean }) {
       }
     };
 
-    pingPresence();
-    const pingInterval = window.setInterval(() => {
-      if (!document.hidden) {
-        void pingPresence();
-      }
-    }, 20000);
+    void recordOrFetchViews();
     const yearInterval = window.setInterval(syncYear, 15000);
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    window.addEventListener('pagehide', handleLeave);
-    window.addEventListener('beforeunload', handleLeave);
 
     return () => {
       isMounted = false;
-      window.clearInterval(pingInterval);
       window.clearInterval(yearInterval);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      window.removeEventListener('pagehide', handleLeave);
-      window.removeEventListener('beforeunload', handleLeave);
       if (bc) {
         try {
           bc.close();
@@ -175,8 +170,9 @@ export function Footer({ showLanyard = true }: { showLanyard?: boolean }) {
             {t('footer_rights')}
           </span>
 
-          {/* Real-time Online Viewer Presence Detector */}
+          {/* Persistent Total Views Counter */}
           <span
+            title={viewersCount.toLocaleString(language === 'id' ? 'id-ID' : 'en-US')}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -196,7 +192,8 @@ export function Footer({ showLanyard = true }: { showLanyard?: boolean }) {
               }}
             />
             <span>
-              {viewersCount} {viewersCount === 1 ? t('footer_viewer_single') : t('footer_viewer_plural')}
+              {formatViewsCount(viewersCount, language)}{' '}
+              {viewersCount === 1 ? t('footer_viewer_single') : t('footer_viewer_plural')}
             </span>
           </span>
         </div>
