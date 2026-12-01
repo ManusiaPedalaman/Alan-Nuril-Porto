@@ -33,6 +33,31 @@ interface ExperienceRow {
 
 const EXPERIENCE_ITEMS: ExperienceRow[] = [
   {
+    id: 'exp-masa-magang',
+    company: 'Internship Period',
+    companyId: 'Masa Magang',
+    role: 'UI/UX Developer',
+    roleId: 'Pengembang UI/UX',
+    period: 'Jul 2025 - Dec 2025',
+    periodId: 'Jul 2025 - Des 2025',
+    badgeDark: '/brand/experience/masa-magang-dark.svg',
+    badgeLight: '/brand/experience/masa-magang-light.svg',
+    previewLabel: 'Internship Photo',
+    previewLabelId: 'Foto Magang',
+    previewImage: '/projects/magang-ordo.jpg',
+    previewObjectPosition: 'center 58%',
+    bullets: [
+      'Designed user flows, wireframes, and interactive UI prototypes in Figma for real product teams',
+      'Translated interface mockups into responsive, accessible front-end components',
+      'Collaborated in sprint reviews and iterated quickly based on usability feedback',
+    ],
+    bulletsId: [
+      'Merancang alur pengguna, wireframe, dan prototipe UI interaktif di Figma untuk kebutuhan produk tim',
+      'Mengimplementasikan desain antarmuka menjadi komponen front-end yang responsif dan rapi',
+      'Berkolaborasi dalam sesi review desain serta melakukan iterasi berdasarkan masukan pengguna',
+    ],
+  },
+  {
     id: 'exp-infra',
     company: 'Competition INFRA',
     companyId: 'Competition INFRA',
@@ -126,31 +151,6 @@ const EXPERIENCE_ITEMS: ExperienceRow[] = [
       'Membangun website company profile dan galeri proyek interaktif untuk studio interior rumah Archevastu',
       'Merancang tampilan visual elegan yang menonjolkan portofolio desain ruang dan arsitektur hunian',
       'Mengoptimalkan performa muat gambar, struktur SEO, dan tampilan responsif di desktop maupun ponsel',
-    ],
-  },
-  {
-    id: 'exp-masa-magang',
-    company: 'Internship Period',
-    companyId: 'Masa Magang',
-    role: 'UI/UX Developer',
-    roleId: 'Pengembang UI/UX',
-    period: 'Feb 2026 - Apr 2026',
-    periodId: 'Feb 2026 - Apr 2026',
-    badgeDark: '/brand/experience/masa-magang-dark.svg',
-    badgeLight: '/brand/experience/masa-magang-light.svg',
-    previewLabel: 'Internship Photo',
-    previewLabelId: 'Foto Magang',
-    previewImage: '/projects/magang-ordo.jpg',
-    previewObjectPosition: 'center 58%',
-    bullets: [
-      'Designed user flows, wireframes, and interactive UI prototypes in Figma for real product teams',
-      'Translated interface mockups into responsive, accessible front-end components',
-      'Collaborated in sprint reviews and iterated quickly based on usability feedback',
-    ],
-    bulletsId: [
-      'Merancang alur pengguna, wireframe, dan prototipe UI interaktif di Figma untuk kebutuhan produk tim',
-      'Mengimplementasikan desain antarmuka menjadi komponen front-end yang responsif dan rapi',
-      'Berkolaborasi dalam sesi review desain serta melakukan iterasi berdasarkan masukan pengguna',
     ],
   },
   {
@@ -1432,7 +1432,8 @@ const MEMORY_EXPERIENCE_ITEMS: MemoryExperienceItem[] = [
     labelEn: 'Organization',
     iconDark: '/brand/memory/organisasi-dark.svg',
     iconLight: '/brand/memory/organisasi-light.svg',
-    placeholderColor: '#3DF500',
+    image: '/brand/memory/card-organisasi.png',
+    placeholderColor: '#f3f3f4',
   },
   {
     id: 'magang',
@@ -1440,7 +1441,8 @@ const MEMORY_EXPERIENCE_ITEMS: MemoryExperienceItem[] = [
     labelEn: 'Internship',
     iconDark: '/brand/memory/magang-dark.svg',
     iconLight: '/brand/memory/magang-light.svg',
-    placeholderColor: '#3DF500',
+    image: '/brand/memory/card-magang.png',
+    placeholderColor: '#f3f3f4',
   },
   {
     id: 'lomba',
@@ -1448,7 +1450,8 @@ const MEMORY_EXPERIENCE_ITEMS: MemoryExperienceItem[] = [
     labelEn: 'Competition',
     iconDark: '/brand/memory/lomba-dark.svg',
     iconLight: '/brand/memory/lomba-light.svg',
-    placeholderColor: '#3DF500',
+    image: '/brand/memory/card-lomba.png',
+    placeholderColor: '#f3f3f4',
   },
   {
     id: 'sekolah',
@@ -1456,7 +1459,8 @@ const MEMORY_EXPERIENCE_ITEMS: MemoryExperienceItem[] = [
     labelEn: 'School',
     iconDark: '/brand/memory/sekolah-dark.svg',
     iconLight: '/brand/memory/sekolah-light.svg',
-    placeholderColor: '#3DF500',
+    image: '/brand/memory/card-sekolah.png',
+    placeholderColor: '#f3f3f4',
   },
   {
     id: 'kerja',
@@ -1464,7 +1468,8 @@ const MEMORY_EXPERIENCE_ITEMS: MemoryExperienceItem[] = [
     labelEn: 'Work',
     iconDark: '/brand/memory/kerja-dark.svg',
     iconLight: '/brand/memory/kerja-light.svg',
-    placeholderColor: '#3DF500',
+    image: '/brand/memory/card-kerja.png',
+    placeholderColor: '#f3f3f4',
   },
 ];
 
@@ -1519,6 +1524,10 @@ function MemoryExperienceCard({
       const lightNow = document.documentElement.dataset.theme === 'light';
       const preload = new window.Image();
       preload.src = lightNow ? nextItem.iconLight : nextItem.iconDark;
+      if (nextItem.image) {
+        const preloadPoster = new window.Image();
+        preloadPoster.src = nextItem.image;
+      }
     }
 
     const tVisible = window.setTimeout(() => setBadgePhase('visible'), 620);
@@ -1592,7 +1601,6 @@ function MemoryExperienceCard({
                   src={card.image}
                   alt={cardLabel}
                   className="mem-slide-img"
-                  loading="lazy"
                   decoding="async"
                   draggable={false}
                 />

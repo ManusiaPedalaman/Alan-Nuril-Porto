@@ -1746,14 +1746,15 @@ button, input, textarea {
 
 .mem-slide-card {
   position: absolute;
-  width: min(176px, 52%);
-  height: 262px;
+  width: min(191px, 55%);
+  aspect-ratio: 745 / 1024;
+  height: auto;
   border-radius: 14px;
-  border: 1.5px solid rgba(226, 226, 232, 0.78);
-  background: #3df500;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: #f3f3f4;
   overflow: hidden;
   transform: translate3d(calc(var(--slot-pos, 0) * (100% + 6px)), 0, 0) scale(0.86);
-  opacity: 0.92;
+  opacity: 0.72;
   will-change: transform, opacity;
 }
 
@@ -1761,7 +1762,7 @@ button, input, textarea {
   transform: translate3d(0, 0, 0) scale(1);
   opacity: 1;
   z-index: 2;
-  box-shadow: 0 0 38px rgba(255, 255, 255, 0.28), 0 14px 30px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 0 34px rgba(255, 255, 255, 0.18), 0 16px 34px rgba(0, 0, 0, 0.55);
 }
 
 .mem-slide-card.is-offscreen {
@@ -1785,8 +1786,9 @@ button, input, textarea {
 
 .mem-badges-anchor {
   position: relative;
-  width: min(176px, 52%);
-  height: 262px;
+  width: min(191px, 55%);
+  aspect-ratio: 745 / 1024;
+  height: auto;
   z-index: 5;
   pointer-events: none;
 }
@@ -2630,11 +2632,11 @@ button, input, textarea {
 }
 
 [data-theme='light'] .mem-slide-card {
-  border-color: rgba(9, 9, 11, 0.24);
+  border-color: rgba(9, 9, 11, 0.14);
 }
 
 [data-theme='light'] .mem-slide-card.is-center {
-  box-shadow: 0 12px 28px rgba(9, 9, 11, 0.14), 0 0 24px rgba(61, 245, 0, 0.22);
+  box-shadow: 0 14px 32px rgba(9, 9, 11, 0.16), 0 4px 12px rgba(9, 9, 11, 0.08);
 }
 
 [data-theme='light'] .mem-badge-fill {
