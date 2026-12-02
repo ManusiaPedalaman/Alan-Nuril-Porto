@@ -46,3 +46,7 @@ Thumbs.db
 
 # Local Personal Notes
 TEMPLATE_BALASAN_CHAT_WA.md
+
+# Local Design Files (FigCraft)
+/design/
+*.figcraft
