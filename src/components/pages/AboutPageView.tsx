@@ -1432,7 +1432,7 @@ const MEMORY_EXPERIENCE_ITEMS: MemoryExperienceItem[] = [
     labelEn: 'Organization',
     iconDark: '/brand/memory/organisasi-dark.svg',
     iconLight: '/brand/memory/organisasi-light.svg',
-    image: '/brand/memory/card-organisasi.png',
+    image: '/brand/memory/card-organisasi.webp',
     placeholderColor: '#f3f3f4',
   },
   {
@@ -1441,7 +1441,7 @@ const MEMORY_EXPERIENCE_ITEMS: MemoryExperienceItem[] = [
     labelEn: 'Internship',
     iconDark: '/brand/memory/magang-dark.svg',
     iconLight: '/brand/memory/magang-light.svg',
-    image: '/brand/memory/card-magang.png',
+    image: '/brand/memory/card-magang.webp',
     placeholderColor: '#f3f3f4',
   },
   {
@@ -1450,7 +1450,7 @@ const MEMORY_EXPERIENCE_ITEMS: MemoryExperienceItem[] = [
     labelEn: 'Competition',
     iconDark: '/brand/memory/lomba-dark.svg',
     iconLight: '/brand/memory/lomba-light.svg',
-    image: '/brand/memory/card-lomba.png',
+    image: '/brand/memory/card-lomba.webp',
     placeholderColor: '#f3f3f4',
   },
   {
@@ -1459,7 +1459,7 @@ const MEMORY_EXPERIENCE_ITEMS: MemoryExperienceItem[] = [
     labelEn: 'School',
     iconDark: '/brand/memory/sekolah-dark.svg',
     iconLight: '/brand/memory/sekolah-light.svg',
-    image: '/brand/memory/card-sekolah.png',
+    image: '/brand/memory/card-sekolah.webp',
     placeholderColor: '#f3f3f4',
   },
   {
@@ -1468,7 +1468,7 @@ const MEMORY_EXPERIENCE_ITEMS: MemoryExperienceItem[] = [
     labelEn: 'Work',
     iconDark: '/brand/memory/kerja-dark.svg',
     iconLight: '/brand/memory/kerja-light.svg',
-    image: '/brand/memory/card-kerja.png',
+    image: '/brand/memory/card-kerja.webp',
     placeholderColor: '#f3f3f4',
   },
 ];

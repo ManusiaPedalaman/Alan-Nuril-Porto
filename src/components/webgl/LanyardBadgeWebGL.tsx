@@ -854,92 +854,69 @@ export function LanyardBadgeWebGL() {
               transform: 'rotateY(180deg)',
               backfaceVisibility: 'hidden',
               WebkitBackfaceVisibility: 'hidden',
-              padding: '24px 20px',
+              padding: '32px 20px 24px',
               display: 'flex',
               flexDirection: 'column',
-              justifyContent: 'space-between',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '20px',
             }}
           >
-            <div>
-              {/* Official Horizontal Lockup: logoxnama-singkat1.svg (Logo | ANDM) */}
-              <div style={{ marginBottom: '16px' }}>
-                <BrandMark
-                  variant="horizontal"
-                  tone="accent"
-                  glitch={false}
-                  height={22}
-                  ariaLabel="ANDM"
-                />
-              </div>
+            {/* Top Lanyard Slot Cutout */}
+            <div
+              style={{
+                position: 'absolute',
+                top: '10px',
+                left: '50%',
+                transform: 'translateX(-50%)',
+                width: '42px',
+                height: '6px',
+                borderRadius: '999px',
+                background: 'var(--bg-primary)',
+                border: '1px solid rgba(255, 255, 255, 0.16)',
+                zIndex: 2,
+                transition: 'background-color 0.25s ease',
+              }}
+            />
 
-              <div
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.56rem',
-                  letterSpacing: '0.16em',
-                  color: 'rgba(255, 255, 255, 0.42)',
-                  marginBottom: '8px',
-                }}
-              >
-                {t('lanyard_back_tag')}
-              </div>
-              <div
-                style={{
-                  fontFamily: 'var(--font-grotesk)',
-                  fontSize: '1.02rem',
-                  fontWeight: 700,
-                  color: '#ffffff',
-                  marginBottom: '6px',
-                }}
-              >
-                {t('lanyard_back_title')}
-              </div>
-              <p
-                style={{
-                  fontSize: '0.7rem',
-                  lineHeight: 1.5,
-                  color: 'rgba(255, 255, 255, 0.55)',
-                }}
-              >
-                {t('lanyard_back_desc')}
-              </p>
+            {/* Official Horizontal Lockup: logoxnama-singkat1.svg (Logo | ANDM) */}
+            <div>
+              <BrandMark
+                variant="horizontal"
+                tone="accent"
+                glitch={false}
+                height={24}
+                ariaLabel="ANDM"
+              />
             </div>
 
-            <div>
-              {/* Brutalist Barcode Vector */}
-              <svg
-                width="100%"
-                height="36"
-                viewBox="0 0 180 36"
-                fill="none"
-                style={{ marginBottom: '10px' }}
-              >
-                {[
-                  2, 7, 11, 18, 22, 29, 33, 36, 44, 50, 54, 62, 68, 73, 81, 86, 92, 99, 104, 112,
-                  118, 125, 131, 138, 144, 151, 158, 164, 172,
-                ].map((x, idx) => (
-                  <rect
-                    key={x}
-                    x={x}
-                    y="2"
-                    width={idx % 3 === 0 ? '3.5' : '1.5'}
-                    height="32"
-                    fill={idx % 7 === 0 ? '#FE5631' : 'rgba(255,255,255,0.82)'}
-                  />
-                ))}
-              </svg>
-              <div
+            {/* Saweria QR Code Card */}
+            <div
+              style={{
+                width: '164px',
+                height: '164px',
+                padding: '8px',
+                borderRadius: '14px',
+                background: '#ffffff',
+                boxShadow: '0 10px 28px rgba(0, 0, 0, 0.45)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <img
+                src="/brand/saweria-qr.svg"
+                alt="Saweria QR ANDM"
+                draggable={false}
+                decoding="async"
                 style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.56rem',
-                  color: 'rgba(255, 255, 255, 0.45)',
+                  width: '100%',
+                  height: '100%',
+                  display: 'block',
+                  pointerEvents: 'none',
                 }}
-              >
-                <span>ID-ANDM-{new Date().getFullYear()}</span>
-                <span>IDN // GMT+7</span>
-              </div>
+              />
             </div>
           </div>
         </div>

@@ -365,7 +365,14 @@ export function ServicesPageView() {
                   type="button"
                   role="tab"
                   aria-selected={isActive}
-                  onClick={() => setActiveCategory(category.id)}
+                  onClick={(e) => {
+                    setActiveCategory(category.id);
+                    e.currentTarget.scrollIntoView({
+                      behavior: 'smooth',
+                      block: 'nearest',
+                      inline: 'center',
+                    });
+                  }}
                   className={`services-tab-btn${isActive ? ' is-active' : ''}`}
                 >
                   {isId ? category.labelId : category.labelEn}

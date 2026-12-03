@@ -3216,30 +3216,44 @@ button, input, textarea {
 .services-tabs-wrap {
   display: flex;
   justify-content: center;
+  width: 100%;
   margin-bottom: 2.8rem;
 }
 
 .services-tabs-track {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.34rem;
+  gap: clamp(0.14rem, 0.55vw, 0.35rem);
+  padding: clamp(0.2rem, 0.65vw, 0.34rem);
   border-radius: 9999px;
   background: rgba(16, 16, 20, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  flex-wrap: wrap;
-  justify-content: center;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.services-tabs-track::-webkit-scrollbar {
+  display: none;
 }
 
 .services-tab-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
   border: none;
   background-color: transparent;
-  padding: 0.56rem 1.2rem;
+  padding: clamp(0.38rem, 1.3vw, 0.56rem) clamp(0.42rem, 2.1vw, 1.2rem);
   border-radius: 9999px;
   font-family: var(--font-sans);
-  font-size: 0.78rem;
+  font-size: clamp(0.57rem, 2.55vw, 0.78rem);
   font-weight: 600;
   color: rgba(255, 255, 255, 0.68);
   cursor: pointer;
@@ -3618,6 +3632,10 @@ button, input, textarea {
 
   .projects-card-grid {
     grid-template-columns: 1fr;
+  }
+
+  .services-tabs-wrap {
+    margin-bottom: 2.1rem;
   }
 }
 
