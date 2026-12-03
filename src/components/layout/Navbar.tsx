@@ -458,7 +458,7 @@ export function Navbar() {
     }
   };
 
-  if (pathname?.startsWith('/services')) {
+  if (pathname?.startsWith('/services') || pathname?.startsWith('/client-agreement')) {
     return null;
   }
 

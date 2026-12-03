@@ -39,6 +39,10 @@ export function RefreshToHomeRedirect() {
 
     if (!isReload) return;
 
+    if (window.location.pathname.startsWith('/client-agreement')) {
+      return;
+    }
+
     if (window.location.pathname !== '/' || window.location.hash !== '') {
       router.replace('/');
     }
