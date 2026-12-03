@@ -37,6 +37,27 @@ interface ConfirmedAgreement {
   signatureDataUrl: string;
 }
 
+function formatLocalAndUtcTimestamp(isoString: string, isId: boolean): string {
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return isoString;
+  try {
+    const localFormatted = new Intl.DateTimeFormat(isId ? 'id-ID' : 'en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZoneName: 'short',
+      hour12: false,
+    }).format(date);
+    const utcHH = String(date.getUTCHours()).padStart(2, '0');
+    const utcMM = String(date.getUTCMinutes()).padStart(2, '0');
+    return `${localFormatted} (${utcHH}:${utcMM} UTC)`;
+  } catch {
+    return isoString;
+  }
+}
+
 const PACKAGE_OPTIONS = [
   { value: 'Launch (Rp 3.000.000)', labelId: 'Launch — Mulai Rp 3.000.000', labelEn: 'Launch — From Rp 3.000.000 ($190)' },
   { value: 'Growth (Rp 5.000.000)', labelId: 'Growth — Mulai Rp 5.000.000', labelEn: 'Growth — From Rp 5.000.000 ($315)' },
@@ -107,14 +128,14 @@ const LEGAL_CLAUSES: AgreementClauseSection[] = [
   },
   {
     num: '05',
-    titleId: 'Pasal 5 — Preview / Staging & Serah Terima Penuh Setelah Lunas 100%',
-    titleEn: 'Article 5 — Staging Preview & Full Handover Upon 100% Payment',
+    titleId: 'Pasal 5 — Link Preview Remote & Serah Terima Penuh Setelah Lunas 100%',
+    titleEn: 'Article 5 — Remote Preview Link & Full Handover Upon 100% Payment',
     bodyId: [
-      'Selama masa pengembangan dan peninjauan, proyek ditayangkan di lingkungan preview/staging milik Pihak Pertama.',
+      'Selama masa pengembangan dan peninjauan, progres proyek dibagikan melalui tautan pratinjau sementara (link preview online dari akun/server Developer sendiri) agar Klien dapat mengecek hasil secara jarak jauh (remote) sebelum dipindahkan ke domain atau hosting milik Klien.',
       'Penyerahan penuh source code, pemindahan ke domain/hosting produksi milik Pihak Kedua, dan penyerahan akses administrator penuh baru dilakukan setelah Pihak Pertama menerima pelunasan pembayaran 100%.',
     ],
     bodyEn: [
-      'During active development and review, deliverables are demonstrated strictly on the Developer’s staging preview URL.',
+      'During active development and review, work-in-progress is shared remotely via a temporary online preview link hosted on the Developer’s own account prior to transfer to the Client’s domain or hosting.',
       'Full source code delivery, production domain/hosting deployment, and full administrator credentials are transferred only after 100% of the agreed project fee has been paid.',
     ],
   },
@@ -225,12 +246,12 @@ export function ClientAgreementPageView() {
   useEffect(() => {
     try {
       const formatted = new Intl.DateTimeFormat(isId ? 'id-ID' : 'en-GB', {
-        timeZone: 'Asia/Jakarta',
         day: '2-digit',
         month: 'long',
         year: 'numeric',
+        timeZoneName: 'short',
       }).format(new Date());
-      setTodayLabel(`${formatted} (WIB)`);
+      setTodayLabel(formatted);
     } catch {
       setTodayLabel(new Date().toISOString().slice(0, 10));
     }
@@ -328,6 +349,38 @@ export function ClientAgreementPageView() {
   const checkedCount = Object.values(checkedMap).filter(Boolean).length;
   const allClausesChecked = checkedCount === APPROVAL_CHECKBOXES.length;
 
+  const isNameValid =
+    clientName.trim().length >= 2 &&
+    (clientName.match(/\p{L}/gu) || []).length >= 2 &&
+    /^[\p{L}\s.,'-]{2,100}$/u.test(clientName.trim());
+  const isWhatsappValid = /^\d{9,15}$/.test(whatsapp);
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+  const isPackageValid = packageName.trim().length >= 2;
+  const isSignatureValid = hasSignature;
+  const isClausesValid = allClausesChecked;
+
+  const showNameError = clientName.trim().length > 0 && !isNameValid;
+  const showWhatsappError = whatsapp.length > 0 && !isWhatsappValid;
+  const showEmailError = email.trim().length > 0 && !isEmailValid;
+
+  const missingItems: string[] = [];
+  if (!isNameValid) missingItems.push(isId ? 'Nama Lengkap' : 'Full Name');
+  if (!isWhatsappValid) missingItems.push(isId ? 'Nomor WhatsApp' : 'WhatsApp Number');
+  if (!isEmailValid) missingItems.push(isId ? 'Alamat Email' : 'Email Address');
+  if (!isPackageValid) missingItems.push(isId ? 'Paket / Proyek' : 'Package / Project');
+  if (!isSignatureValid) missingItems.push(isId ? 'Tanda Tangan Digital' : 'Digital Signature');
+  if (!isClausesValid) {
+    missingItems.push(
+      isId
+        ? `6 Centang Persetujuan (${checkedCount}/${APPROVAL_CHECKBOXES.length})`
+        : `All 6 Checkboxes (${checkedCount}/${APPROVAL_CHECKBOXES.length})`
+    );
+  }
+  const isFormComplete = missingItems.length === 0;
+  const confirmedTimestamp = confirmed
+    ? formatLocalAndUtcTimestamp(confirmed.agreedAtIso, isId)
+    : '';
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (confirmed || submitting) return;
@@ -336,25 +389,25 @@ export function ClientAgreementPageView() {
     const trimmedWa = whatsapp.trim();
     const trimmedEmail = email.trim();
 
-    if (trimmedName.length < 2) {
+    if (!isNameValid) {
       setErrorMessage(
         isId
-          ? 'Mohon isi Nama Lengkap Pihak Kedua terlebih dahulu.'
-          : 'Please enter the Client Full Name first.'
+          ? 'Nama Lengkap hanya boleh huruf dan tanda baca nama yang wajar (min. 2 huruf).'
+          : 'Full Name must contain valid letters only (min. 2 letters).'
       );
       return;
     }
 
-    if (trimmedWa.replace(/\D/g, '').length < 8) {
+    if (!isWhatsappValid) {
       setErrorMessage(
         isId
-          ? 'Mohon isi Nomor WhatsApp aktif dengan benar.'
-          : 'Please enter a valid active WhatsApp number.'
+          ? 'Nomor WhatsApp harus berupa angka 9–15 digit.'
+          : 'WhatsApp number must be 9–15 digits.'
       );
       return;
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmedEmail)) {
+    if (!isEmailValid) {
       setErrorMessage(
         isId ? 'Mohon isi alamat Email yang valid.' : 'Please enter a valid Email address.'
       );
@@ -446,6 +499,7 @@ export function ClientAgreementPageView() {
     if (!confirmed) return '#';
     const waTarget = (siteConfig.links.whatsapp || '6285842925273').replace(/\D/g, '');
     const companyText = companyName.trim() || 'Personal';
+    const signedTimeText = formatLocalAndUtcTimestamp(confirmed.agreedAtIso, isId);
     const lines = isId
       ? [
           'Halo ANDM Studio, saya telah membaca & MENYETUJUI Dokumen Perjanjian Kerja Sama:',
@@ -456,8 +510,7 @@ export function ClientAgreementPageView() {
           `• Paket/Proyek: ${packageName}`,
           `• No. WA Klien: ${whatsapp.trim()}`,
           `• Email Klien: ${email.trim()}`,
-          `• Waktu Sah: ${confirmed.agreedAtWib}`,
-          `• Hash Verifikasi: ${confirmed.docHash.slice(0, 16)}`,
+          `• Waktu Sah: ${signedTimeText}`,
           '',
           'Saya menyetujui seluruh 6 poin persetujuan termasuk pembayaran DP 50% (Non-Refundable) sebelum pengerjaan dimulai dan pelunasan 50% sebelum serah terima penuh.',
           'Saya siap melakukan pembayaran DP 50%. Mohon info nomor rekening/QRIS tujuannya ya.',
@@ -471,8 +524,7 @@ export function ClientAgreementPageView() {
           `• Package/Project: ${packageName}`,
           `• Client WhatsApp: ${whatsapp.trim()}`,
           `• Client Email: ${email.trim()}`,
-          `• Signed At: ${confirmed.agreedAtWib}`,
-          `• Verification Hash: ${confirmed.docHash.slice(0, 16)}`,
+          `• Signed At: ${signedTimeText}`,
           '',
           'I agree to all 6 clauses including the 50% Non-Refundable upfront deposit prior to development and remaining 50% prior to full handover.',
         ];
@@ -534,7 +586,7 @@ export function ClientAgreementPageView() {
                 {confirmed ? confirmed.docId : 'ANDM-AGR // VER 1.0'}
               </span>
               <span className="agr-doc-date">
-                {confirmed ? confirmed.agreedAtWib : todayLabel || 'WIB (GMT+7)'}
+                {confirmed ? confirmedTimestamp : todayLabel || 'Local Time'}
               </span>
             </div>
 
@@ -639,17 +691,24 @@ export function ClientAgreementPageView() {
                 <input
                   id="agr-client-name"
                   type="text"
+                  autoComplete="name"
                   required
                   maxLength={100}
                   disabled={Boolean(confirmed) || submitting}
                   value={clientName}
                   onChange={(e) => {
-                    setClientName(e.target.value);
+                    const cleanName = e.target.value.replace(/[^\p{L}\s.,'-]/gu, '').slice(0, 100);
+                    setClientName(cleanName);
                     if (errorMessage) setErrorMessage('');
                   }}
                   placeholder={isId ? 'Contoh: Budi Santoso' : 'e.g., Budi Santoso'}
-                  className="agr-input"
+                  className={`agr-input${showNameError ? ' is-invalid' : ''}`}
                 />
+                {showNameError && (
+                  <span className="agr-field-error agr-no-print">
+                    {isId ? 'Minimal 2 huruf, tanpa angka/simbol.' : 'Minimum 2 letters, no digits/symbols.'}
+                  </span>
+                )}
               </div>
 
               <div className="agr-field">
@@ -659,10 +718,16 @@ export function ClientAgreementPageView() {
                 <input
                   id="agr-company-name"
                   type="text"
+                  autoComplete="organization"
                   maxLength={120}
                   disabled={Boolean(confirmed) || submitting}
                   value={companyName}
-                  onChange={(e) => setCompanyName(e.target.value)}
+                  onChange={(e) => {
+                    const cleanCompany = e.target.value
+                      .replace(/[^\p{L}\p{N}\s&.,'\/()-]/gu, '')
+                      .slice(0, 120);
+                    setCompanyName(cleanCompany);
+                  }}
                   placeholder={isId ? 'Opsional (kosongkan jika Personal)' : 'Optional (leave blank if Personal)'}
                   className="agr-input"
                 />
@@ -675,17 +740,26 @@ export function ClientAgreementPageView() {
                 <input
                   id="agr-whatsapp"
                   type="tel"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  autoComplete="tel"
                   required
-                  maxLength={22}
+                  maxLength={15}
                   disabled={Boolean(confirmed) || submitting}
                   value={whatsapp}
                   onChange={(e) => {
-                    setWhatsapp(e.target.value);
+                    const digitsOnly = e.target.value.replace(/\D/g, '').slice(0, 15);
+                    setWhatsapp(digitsOnly);
                     if (errorMessage) setErrorMessage('');
                   }}
-                  placeholder="08xxxxxxxxxx / +628xxxxxxxxxx"
-                  className="agr-input"
+                  placeholder="08xxxxxxxxxx / 628xxxxxxxxxx"
+                  className={`agr-input${showWhatsappError ? ' is-invalid' : ''}`}
                 />
+                {showWhatsappError && (
+                  <span className="agr-field-error agr-no-print">
+                    {isId ? 'Masukkan 9–15 digit angka saja.' : 'Enter 9–15 digits only.'}
+                  </span>
+                )}
               </div>
 
               <div className="agr-field">
@@ -695,17 +769,26 @@ export function ClientAgreementPageView() {
                 <input
                   id="agr-email"
                   type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  spellCheck={false}
                   required
                   maxLength={120}
                   disabled={Boolean(confirmed) || submitting}
                   value={email}
                   onChange={(e) => {
-                    setEmail(e.target.value);
+                    const cleanEmail = e.target.value.replace(/[^a-zA-Z0-9._%+@\-]/g, '').slice(0, 120);
+                    setEmail(cleanEmail);
                     if (errorMessage) setErrorMessage('');
                   }}
                   placeholder="nama@domain.com"
-                  className="agr-input"
+                  className={`agr-input${showEmailError ? ' is-invalid' : ''}`}
                 />
+                {showEmailError && (
+                  <span className="agr-field-error agr-no-print">
+                    {isId ? 'Format email belum valid (contoh: nama@domain.com).' : 'Enter a valid email address.'}
+                  </span>
+                )}
               </div>
 
               <div className="agr-field agr-field-full">
@@ -737,11 +820,14 @@ export function ClientAgreementPageView() {
                   maxLength={600}
                   disabled={Boolean(confirmed) || submitting}
                   value={projectNotes}
-                  onChange={(e) => setProjectNotes(e.target.value)}
+                  onChange={(e) => {
+                    const cleanNotes = e.target.value.replace(/[<>`~^{}\[\]\\|]/g, '').slice(0, 600);
+                    setProjectNotes(cleanNotes);
+                  }}
                   placeholder={
                     isId
-                      ? 'Opsional — contoh: Estimasi selesai 14 hari kerja, total biaya Rp 5.000.000 (DP Rp 2.500.000).'
-                      : 'Optional — e.g., Estimated delivery 14 business days, total fee agreed per chat.'
+                      ? 'Opsional — contoh: Estimasi waktu pengerjaan sesuai kesepakatan chat, total biaya Rp ..., DP 50% Rp ....'
+                      : 'Optional — e.g., Agreed delivery schedule per chat, total fee ..., 50% deposit ....'
                   }
                   className="agr-input agr-textarea"
                 />
@@ -799,7 +885,7 @@ export function ClientAgreementPageView() {
                 <span>
                   {clientName.trim() || (isId ? 'Pihak Kedua (Klien)' : 'Second Party (Client)')}
                 </span>
-                <span>{confirmed ? confirmed.agreedAtWib : todayLabel}</span>
+                <span>{confirmed ? confirmedTimestamp : todayLabel}</span>
               </div>
             </div>
 
@@ -863,35 +949,35 @@ export function ClientAgreementPageView() {
             )}
 
             {!confirmed ? (
-              <div className="agr-submit-row agr-no-print">
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="agr-submit-btn"
-                >
-                  {submitting
-                    ? isId
-                      ? 'Menyimpan Persetujuan...'
-                      : 'Saving Agreement...'
-                    : isId
-                    ? 'Setujui & Sahkan Perjanjian'
-                    : 'Approve & Confirm Agreement'}
-                </button>
+              <div className="agr-submit-wrap agr-no-print">
+                <div className="agr-submit-row">
+                  <button
+                    type="submit"
+                    disabled={!isFormComplete || submitting}
+                    className="agr-submit-btn"
+                  >
+                    {submitting
+                      ? isId
+                        ? 'Menyimpan Persetujuan...'
+                        : 'Saving Agreement...'
+                      : isId
+                      ? 'Setujui & Sahkan Perjanjian'
+                      : 'Approve & Confirm Agreement'}
+                  </button>
+                </div>
+                {!isFormComplete && (
+                  <p className="agr-submit-hint">
+                    {isId
+                      ? `Lengkapi terlebih dahulu agar tombol aktif: ${missingItems.join(', ')}.`
+                      : `Complete all required fields to enable: ${missingItems.join(', ')}.`}
+                  </p>
+                )}
               </div>
             ) : (
               <div className="agr-confirmed-card">
                 <div className="agr-confirmed-top">
                   <span className="agr-confirmed-badge">
                     {isId ? 'SAH & TERVERIFIKASI' : 'VERIFIED & SIGNED'}
-                  </span>
-                  <span className="agr-confirmed-storage">
-                    {confirmed.persisted === 'redis'
-                      ? isId
-                        ? 'Tercatat di Server ANDM'
-                        : 'Recorded on ANDM Server'
-                      : isId
-                      ? 'Mode Lokal'
-                      : 'Local Mode'}
                   </span>
                 </div>
 
@@ -908,11 +994,7 @@ export function ClientAgreementPageView() {
                   </div>
                   <div>
                     <span>{isId ? 'Waktu Pengesahan' : 'Signed Timestamp'}</span>
-                    <strong>{confirmed.agreedAtWib}</strong>
-                  </div>
-                  <div>
-                    <span>{isId ? 'Sidik Verifikasi (SHA-256)' : 'Verification Hash'}</span>
-                    <code>{confirmed.docHash.slice(0, 24)}...</code>
+                    <strong>{confirmedTimestamp}</strong>
                   </div>
                 </div>
 

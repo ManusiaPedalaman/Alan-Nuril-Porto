@@ -208,23 +208,37 @@ export async function POST(request: NextRequest) {
   }
 
   const clientName = sanitizeText(payload.clientName, 100);
-  const companyName = sanitizeText(payload.companyName, 120) || 'Personal';
-  const whatsapp = sanitizeText(payload.whatsapp, 22);
+  const companyName =
+    sanitizeText(payload.companyName, 120).replace(/[^\p{L}\p{N}\s&.,'\/()-]/gu, '').trim() ||
+    'Personal';
+  const whatsappRaw = sanitizeText(payload.whatsapp, 22);
+  const whatsapp = whatsappRaw.replace(/\D/g, '');
   const email = sanitizeText(payload.email, 120).toLowerCase();
   const packageName = sanitizeText(payload.packageName, 120);
-  const projectNotes = sanitizeText(payload.projectNotes, 600);
+  const projectNotes = sanitizeText(payload.projectNotes, 600).replace(/[<>`~^{}\[\]\\|]/g, '');
   const signatureDataUrl =
     typeof payload.signatureDataUrl === 'string' ? payload.signatureDataUrl.trim() : '';
 
   const errors: string[] = [];
 
-  if (clientName.length < 2) {
-    errors.push(isId ? 'Nama lengkap wajib diisi (minimal 2 karakter).' : 'Full name is required (min 2 chars).');
+  if (
+    clientName.length < 2 ||
+    (clientName.match(/\p{L}/gu) || []).length < 2 ||
+    !/^[\p{L}\s.,'-]{2,100}$/u.test(clientName)
+  ) {
+    errors.push(
+      isId
+        ? 'Nama lengkap wajib diisi (minimal 2 huruf, tanpa angka atau simbol).'
+        : 'Full name is required (min 2 letters, no digits or symbols).'
+    );
   }
 
-  const digitsCount = whatsapp.replace(/\D/g, '').length;
-  if (!/^[0-9+\-\s()]{8,22}$/.test(whatsapp) || digitsCount < 8) {
-    errors.push(isId ? 'Nomor WhatsApp aktif tidak valid.' : 'Valid WhatsApp number is required.');
+  if (!/^[0-9+\-\s()]+$/.test(whatsappRaw) || !/^\d{9,15}$/.test(whatsapp)) {
+    errors.push(
+      isId
+        ? 'Nomor WhatsApp harus berupa angka 9–15 digit.'
+        : 'Valid WhatsApp number (9–15 digits) is required.'
+    );
   }
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
