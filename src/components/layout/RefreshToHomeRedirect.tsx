@@ -33,9 +33,9 @@ export function RefreshToHomeRedirect() {
       ?.type;
 
     const isReload =
-      navType === 'reload' ||
-      legacyType === 1 ||
-      (navType !== 'back_forward' && hadSessionBeforeLoad);
+      navType !== undefined
+        ? navType === 'reload'
+        : legacyType === 1 || hadSessionBeforeLoad;
 
     if (!isReload) return;
 

@@ -76,7 +76,7 @@ const nextConfig = {
         headers: securityHeaders,
       },
       {
-        source: '/projects/:path*',
+        source: '/projects/:path(.*\\.(?:jpg|jpeg|png|webp|avif|svg|gif|ico))',
         headers: immutableCacheHeaders,
       },
       {
