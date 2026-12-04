@@ -3213,6 +3213,69 @@ button, input, textarea {
   color: var(--text-primary);
 }
 
+/* Primary 3-Button Pillar Switcher (Website | Kerjasama | Ebook) */
+.services-main-tabs-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: 1.15rem;
+}
+
+.services-main-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(0.35rem, 1vw, 0.55rem);
+  padding: clamp(0.24rem, 0.7vw, 0.36rem);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  max-width: 100%;
+  flex-wrap: nowrap;
+}
+
+.services-main-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: clamp(0.48rem, 1.35vw, 0.64rem) clamp(0.82rem, 2.4vw, 1.45rem);
+  border-radius: 10px;
+  font-family: var(--font-grotesk);
+  font-size: clamp(0.7rem, 2.6vw, 0.86rem);
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.72);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.services-main-tab-btn:not(.is-active):hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.services-main-tab-btn.is-active {
+  background: #fe5631;
+  border-color: #fe5631;
+  color: #ffffff;
+  box-shadow: 0 8px 22px rgba(254, 86, 49, 0.28);
+}
+
+.services-main-tab-soon {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.14rem 0.4rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: inherit;
+}
+
 .services-tabs-wrap {
   display: flex;
   justify-content: center;
@@ -3531,7 +3594,456 @@ button, input, textarea {
   opacity: 0.9;
 }
 
+/* Shared Panel & Kerjasama / Ebook Layouts (/services) */
+.svc-panel {
+  margin-bottom: 2.35rem;
+}
+
+.svc-panel-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fe5631;
+  margin-bottom: 0.55rem;
+}
+
+.svc-panel-title {
+  font-family: var(--font-grotesk);
+  font-size: clamp(1.22rem, 2.4vw, 1.56rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text-primary);
+  margin-bottom: 0.55rem;
+}
+
+.svc-panel-desc {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  line-height: 1.62;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+/* Medsos Subscription Stack (per Gambar 3) */
+.svc-medsos-panel {
+  border-radius: 18px;
+  padding: clamp(1.35rem, 3vw, 2rem);
+  background: rgba(18, 18, 22, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.svc-medsos-intro {
+  max-width: 680px;
+  margin-bottom: 1.6rem;
+}
+
+.svc-medsos-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.svc-subplan-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.82rem;
+}
+
+.svc-subplan-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.05rem 1.2rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(12, 12, 16, 0.88);
+  color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.svc-subplan-option:hover:not(.is-selected) {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.svc-subplan-option.is-selected {
+  border-color: #fe5631;
+  background: linear-gradient(135deg, rgba(254, 86, 49, 0.2) 0%, rgba(28, 14, 10, 0.92) 100%);
+  box-shadow: 0 10px 26px rgba(254, 86, 49, 0.16);
+}
+
+.svc-subplan-left {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.svc-subplan-radio {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.svc-subplan-radio-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: transparent;
+  transition: background-color 0.2s ease;
+}
+
+.svc-subplan-option.is-selected .svc-subplan-radio {
+  border-color: #fe5631;
+  background: #fe5631;
+}
+
+.svc-subplan-option.is-selected .svc-subplan-radio-dot {
+  background: #09090b;
+}
+
+.svc-subplan-label-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.svc-subplan-title {
+  font-family: var(--font-grotesk);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.svc-subplan-sub {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.svc-subplan-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2rem;
+  flex-shrink: 0;
+}
+
+.svc-subplan-price {
+  font-family: var(--font-grotesk);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.svc-subplan-save {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #ff7a59;
+}
+
+.svc-medsos-summary {
+  border-radius: 14px;
+  padding: 1.25rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+}
+
+.svc-summary-heading {
+  font-family: var(--font-grotesk);
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.85rem;
+}
+
+/* UI/UX Rp49.000 Showcase Card */
+.svc-uiux-wrap {
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.svc-uiux-card {
+  border-radius: 18px;
+  padding: clamp(1.5rem, 3.2vw, 2.2rem);
+  background: rgba(18, 18, 22, 0.9);
+  border: 1px solid rgba(254, 86, 49, 0.42);
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.48);
+}
+
+.svc-uiux-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.2rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.85rem;
+}
+
+.svc-uiux-price-box {
+  text-align: right;
+}
+
+.svc-uiux-features {
+  margin-top: 1.35rem;
+  margin-bottom: 1.55rem;
+}
+
+/* Desain Grid (Stiker, Poster, Banner, PPT) */
+.svc-desain-notice {
+  max-width: 720px;
+  margin: 0 auto 1.35rem;
+  padding: 0.72rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(254, 86, 49, 0.28);
+  background: rgba(254, 86, 49, 0.08);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.svc-desain-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.svc-desain-unit {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.56);
+  margin-left: 0.35rem;
+}
+
+.svc-desain-desc {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.66);
+  margin-bottom: 1rem;
+}
+
+/* Ebook Coming Soon (Prod) & Localhost Review UI */
+.svc-coming-soon-card {
+  max-width: 680px;
+  margin: 0 auto;
+  text-align: center;
+  border-radius: 18px;
+  padding: clamp(2.1rem, 4.5vw, 3.1rem) clamp(1.4rem, 3.5vw, 2.4rem);
+  background: rgba(18, 18, 22, 0.9);
+  border: 1px solid rgba(254, 86, 49, 0.36);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.5);
+}
+
+.svc-coming-soon-pill {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #fe5631;
+  background: rgba(254, 86, 49, 0.12);
+  border: 1px solid rgba(254, 86, 49, 0.38);
+  padding: 0.3rem 0.82rem;
+  border-radius: 9999px;
+  margin-bottom: 1rem;
+}
+
+.svc-coming-soon-title {
+  font-family: var(--font-grotesk);
+  font-size: clamp(1.3rem, 2.8vw, 1.75rem);
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 0.7rem;
+}
+
+.svc-coming-soon-desc {
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.72);
+  margin-bottom: 1.5rem;
+}
+
+.svc-ebook-preview-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.62rem 1rem;
+  border-radius: 12px;
+  margin-bottom: 1.25rem;
+  background: rgba(254, 86, 49, 0.12);
+  border: 1px solid rgba(254, 86, 49, 0.36);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #ffd7cc;
+  text-align: center;
+}
+
+.svc-ebook-preview-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #fe5631;
+  flex-shrink: 0;
+}
+
+.svc-ebook-mission {
+  border-radius: 18px;
+  padding: clamp(1.35rem, 3vw, 1.9rem);
+  background: rgba(18, 18, 22, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 1.5rem;
+}
+
+.svc-ebook-mission-head {
+  max-width: 720px;
+  margin-bottom: 1.2rem;
+}
+
+.svc-ebook-pillars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.svc-ebook-pillar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.88rem 0.95rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.svc-ebook-pillar strong {
+  font-family: var(--font-grotesk);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.svc-ebook-pillar span {
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  line-height: 1.48;
+  color: rgba(255, 255, 255, 0.64);
+}
+
 /* Light Mode Overrides for /services Page */
+[data-theme='light'] .services-main-tabs {
+  background: rgba(9, 9, 11, 0.04);
+  border-color: rgba(9, 9, 11, 0.1);
+}
+
+[data-theme='light'] .services-main-tab-btn {
+  color: rgba(9, 9, 11, 0.68);
+}
+
+[data-theme='light'] .services-main-tab-btn:not(.is-active):hover {
+  color: #09090b;
+  background: rgba(9, 9, 11, 0.05);
+}
+
+[data-theme='light'] .services-main-tab-btn.is-active {
+  background: #fe5631;
+  border-color: #fe5631;
+  color: #ffffff;
+}
+
+[data-theme='light'] .svc-panel-desc,
+[data-theme='light'] .svc-desain-desc,
+[data-theme='light'] .svc-coming-soon-desc,
+[data-theme='light'] .svc-ebook-pillar span {
+  color: rgba(9, 9, 11, 0.72);
+}
+
+[data-theme='light'] .svc-medsos-panel,
+[data-theme='light'] .svc-uiux-card,
+[data-theme='light'] .svc-coming-soon-card,
+[data-theme='light'] .svc-ebook-mission {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(9, 9, 11, 0.1);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.05);
+}
+
+[data-theme='light'] .svc-uiux-card {
+  border-color: rgba(254, 86, 49, 0.55);
+}
+
+[data-theme='light'] .svc-subplan-option {
+  background: #ffffff;
+  border-color: rgba(9, 9, 11, 0.14);
+  color: #09090b;
+}
+
+[data-theme='light'] .svc-subplan-option.is-selected {
+  border-color: #fe5631;
+  background: linear-gradient(135deg, rgba(254, 86, 49, 0.12) 0%, rgba(255, 255, 255, 0.96) 100%);
+  box-shadow: 0 8px 22px rgba(254, 86, 49, 0.12);
+}
+
+[data-theme='light'] .svc-subplan-radio {
+  border-color: rgba(9, 9, 11, 0.25);
+}
+
+[data-theme='light'] .svc-subplan-option.is-selected .svc-subplan-radio-dot {
+  background: #ffffff;
+}
+
+[data-theme='light'] .svc-subplan-title,
+[data-theme='light'] .svc-subplan-price {
+  color: #09090b;
+}
+
+[data-theme='light'] .svc-subplan-sub {
+  color: rgba(9, 9, 11, 0.58);
+}
+
+[data-theme='light'] .svc-subplan-save {
+  color: #e0411e;
+}
+
+[data-theme='light'] .svc-medsos-summary,
+[data-theme='light'] .svc-ebook-pillar {
+  background: rgba(9, 9, 11, 0.03);
+  border-color: rgba(9, 9, 11, 0.08);
+}
+
+[data-theme='light'] .svc-ebook-preview-banner {
+  color: #9a3412;
+  background: rgba(254, 86, 49, 0.1);
+}
+
+[data-theme='light'] .svc-desain-notice {
+  color: #9a3412;
+  background: rgba(254, 86, 49, 0.08);
+  border-color: rgba(254, 86, 49, 0.28);
+}
+
+[data-theme='light'] .svc-desain-unit {
+  color: rgba(9, 9, 11, 0.56);
+}
+
 [data-theme='light'] .services-tabs-track {
   background: rgba(255, 255, 255, 0.92);
   border-color: rgba(9, 9, 11, 0.12);
@@ -3613,13 +4125,23 @@ button, input, textarea {
     margin-inline: auto;
     gap: 1.75rem;
   }
+
+  .svc-medsos-grid,
+  .svc-ebook-pillars {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 720px) {
   .about-bento-top-grid,
   .about-bento-bottom-grid,
-  .about-bento-cta-grid {
+  .about-bento-cta-grid,
+  .svc-desain-grid {
     grid-template-columns: 1fr;
+  }
+
+  .svc-uiux-price-box {
+    text-align: left;
   }
 
   .bento-card {
