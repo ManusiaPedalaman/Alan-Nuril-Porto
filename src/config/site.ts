@@ -11,7 +11,7 @@ export const siteConfig: SiteConfig = {
     github: 'https://github.com/ManusiaPedalaman',
     linkedin: 'https://www.linkedin.com/in/alan-nuril-09b925399',
     pinterest: 'https://pin.it/498HndE4M',
-    instagram: 'https://instagram.com',
+    instagram: 'https://www.instagram.com/sungguh.si_alan?jplx=MXZ2Zm4xNGhwMXlpeA==',
     discord: 'https://discord.com',
     saweria: 'https://saweria.co/ANDM',
     whatsapp: '6285842925273',

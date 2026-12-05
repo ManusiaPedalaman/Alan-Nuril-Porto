@@ -1,45 +1,45 @@
 'use client';
 
-import { useLanguage } from '@/context/LanguageContext';
-
 export default function Loading() {
-  const { language } = useLanguage();
-
   return (
     <div
+      role="status"
+      aria-live="polite"
       style={{
         minHeight: '100vh',
-        background: '#000000',
+        background: '#161617',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         flexDirection: 'column',
-        gap: '1.25rem',
+        gap: '1.15rem',
       }}
     >
       <div
+        aria-hidden="true"
         style={{
-          width: '36px',
-          height: '36px',
-          border: '1.5px solid rgba(255, 255, 255, 0.14)',
+          width: '44px',
+          height: '44px',
+          border: '2.5px solid rgba(255, 255, 255, 0.1)',
           borderTopColor: '#ffffff',
+          borderRightColor: '#ffffff',
+          borderBottomColor: '#ffffff',
           borderRadius: '50%',
-          animation: 'spin 0.75s cubic-bezier(0.4, 0, 0.2, 1) infinite',
+          animation: 'minimalSpin 0.85s linear infinite',
         }}
       />
       <span
         style={{
-          color: 'rgba(255, 255, 255, 0.45)',
-          fontFamily: 'var(--font-mono)',
-          fontSize: '0.72rem',
-          letterSpacing: '0.24em',
-          textTransform: 'uppercase',
+          color: 'rgba(255, 255, 255, 0.5)',
+          fontFamily: 'var(--font-sans), system-ui, sans-serif',
+          fontSize: '0.78rem',
+          letterSpacing: '0.02em',
         }}
       >
-        {language === 'id' ? 'Memuat Studio' : 'Initializing Studio'}
+        Loading Assets...
       </span>
       <style>{`
-        @keyframes spin {
+        @keyframes minimalSpin {
           to { transform: rotate(360deg); }
         }
       `}</style>

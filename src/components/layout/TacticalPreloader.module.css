@@ -1,483 +1,81 @@
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: 9998;
-  background: transparent;
-  color: #e6e7eb;
-  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
-  overflow: hidden;
-  user-select: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.overlayPassThrough {
-  pointer-events: none;
-}
-
-.preloaderShell {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  will-change: transform, clip-path, filter, opacity;
-}
-
-/* Burst 1 (0ms-120ms): Initial sharp glitch snap on the loading screen */
-.preloaderGlitchPre {
-  animation: preloaderSnap 95ms steps(2, end) infinite;
-  filter: drop-shadow(-4px 0 0 rgba(255, 60, 80, 0.55)) drop-shadow(4px 0 0 rgba(56, 189, 248, 0.55));
-}
-
-/* Burst 2a (200ms-390ms): Violent horizontal slice tear ripping the loading screen away */
-.preloaderGlitchTear {
-  animation: preloaderTearRip 190ms steps(1, end) forwards;
-}
-
-/* >= 390ms: Preloader shell completely gone while glitch canvas & RGB page aftershock play */
-.preloaderHidden {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-/* Full-screen VHS tracking bars & horizontal slice overlay canvas */
-.glitchCanvasOverlay {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
   z-index: 9999;
-  pointer-events: none;
-}
-
-/* Zero-footprint inline SVG filter defs for RGB chromatic aberration */
-.hiddenSvgDefs {
-  position: fixed;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-/* Solid dark obsidian backdrop */
-.backdropLayer {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 50% 48%, #121316 0%, #0b0c0e 58%, #070809 100%);
-}
-
-/* World Map Silhouette Background (full-screen cover on desktop, tablet & mobile) */
-.worldMapLayer {
-  position: absolute;
-  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  pointer-events: none;
-}
-
-.worldMapImg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center center;
-  filter: brightness(0) invert(1);
-  opacity: 0.068;
-  user-select: none;
-  pointer-events: none;
-}
-
-@media (max-aspect-ratio: 1/1) {
-  .worldMapImg {
-    object-position: 56% center;
-  }
-}
-
-/* Full-width MW4 Cutscene Horizontal #FBBD99 Waveform Band */
-.waveformStage {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 47%;
-  transform: translateY(-50%);
-  height: clamp(240px, 48vh, 460px);
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(
-    180deg,
-    transparent 0%,
-    rgba(0, 0, 0, 0.75) 14%,
-    #000000 32%,
-    #000000 68%,
-    rgba(0, 0, 0, 0.75) 86%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    180deg,
-    transparent 0%,
-    rgba(0, 0, 0, 0.75) 14%,
-    #000000 32%,
-    #000000 68%,
-    rgba(0, 0, 0, 0.75) 86%,
-    transparent 100%
-  );
-}
-
-.waveformCanvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* Subtle tactical vignette */
-.vignette {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(circle at 50% 48%, transparent 36%, rgba(0, 0, 0, 0.65) 100%);
-}
-
-/* Discreet Top-Right Audio Unlock / Skip Controls */
-.topControls {
-  position: absolute;
-  top: 22px;
-  right: 26px;
-  z-index: 12;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.hudPillBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 12px;
-  background: rgba(14, 15, 18, 0.74);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: rgba(232, 234, 238, 0.76);
-  font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  cursor: pointer;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
-}
-
-.hudPillBtn:hover {
-  border-color: rgba(251, 189, 153, 0.55);
-  background: rgba(24, 22, 21, 0.9);
-  color: #ffffff;
-}
-
-.hudPillPulse {
-  border-color: rgba(251, 189, 153, 0.52);
-  color: #fbbd99;
-  box-shadow: 0 0 18px rgba(251, 189, 153, 0.16);
-}
-
-.statusDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #fbbd99;
-  box-shadow: 0 0 8px rgba(251, 189, 153, 0.85);
-  animation: pulseDot 1.5s ease-in-out infinite;
-}
-
-.statusDotLive {
-  background: #34d399;
-  box-shadow: 0 0 8px rgba(52, 211, 153, 0.85);
-}
-
-/* Main Centered Layout: Circular Ring + Logo + % + Dual-Operator Subtitles (Image 1) */
-.centerColumn {
-  position: relative;
-  z-index: 6;
-  width: 100%;
-  max-width: 720px;
-  padding: 1.5rem 1.25rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2.15rem;
-  margin-top: 1.25rem;
-}
-
-/* Circular Progress Ring Container */
-.ringStage {
-  position: relative;
-  width: clamp(264px, 34vw, 356px);
-  height: clamp(264px, 34vw, 356px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.ringSvg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.ringTrack {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.065);
-  stroke-width: 2;
-}
-
-.ringProgress {
-  fill: none;
-  stroke: rgba(214, 218, 224, 0.72);
-  stroke-width: 2.4;
-  stroke-linecap: butt;
-  filter: drop-shadow(0 0 6px rgba(251, 189, 153, 0.22));
-}
-
-.logoCenterWrap {
-  position: relative;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transform: translate3d(0, -14px, 0);
-}
-
-.logoSvg {
-  width: clamp(134px, 16.5vw, 174px);
-  height: auto;
-  display: block;
-  overflow: visible;
-  filter: drop-shadow(0 10px 28px rgba(0, 0, 0, 0.55));
-}
-
-.logoPathPrimary {
-  fill: rgba(212, 215, 220, 0.8);
-  stroke: rgba(255, 255, 255, 0.16);
-  stroke-width: 1.4;
-}
-
-.logoPathSecondary {
-  fill: rgba(96, 99, 106, 0.44);
-  stroke: rgba(255, 255, 255, 0.14);
-  stroke-width: 1.4;
-}
-
-/* Percentage Counter inside lower half of circular ring */
-.percentReadout {
-  position: absolute;
-  bottom: 20%;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: clamp(21px, 2.3vw, 27px);
-  font-weight: 300;
-  letter-spacing: 0.04em;
-  color: rgba(216, 219, 224, 0.8);
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-
-/* Dual-Operator Tactical Radio Subtitles */
-.subtitleStack {
-  width: 100%;
-  max-width: 590px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-height: 78px;
-}
-
-.subRowGhost {
-  display: flex;
-  align-items: stretch;
-  justify-content: flex-start;
-  padding-left: 7%;
-  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.subRowSoldier {
-  display: flex;
-  align-items: stretch;
-  justify-content: flex-end;
-  padding-right: 7%;
-  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.subRowHidden {
-  opacity: 0;
-  transform: translateY(6px);
-  pointer-events: none;
-}
-
-.subRowDimmed {
-  opacity: 0.6;
-}
-
-.subRowActive {
+  padding: 1.5rem;
+  background: #161617;
   opacity: 1;
-  transform: translateY(0);
+  transition: opacity 0.34s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.subTag {
-  display: inline-flex;
+.overlayFading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.centerStack {
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 7px 12px;
-  background: rgba(16, 17, 20, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  font-size: 12px;
+  gap: 1.15rem;
+  width: min(220px, 76vw);
+}
+
+.spinner {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.1);
+  border-top-color: #ffffff;
+  border-right-color: #ffffff;
+  border-bottom-color: #ffffff;
+  animation: minimalSpin 0.85s linear infinite;
+}
+
+.progressTrack {
+  width: 190px;
+  max-width: 100%;
+  height: 2px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.88);
+  transition: width 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.statusLabel {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
   font-weight: 500;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.54);
+  text-align: center;
   white-space: nowrap;
-  flex-shrink: 0;
 }
 
-.subTagGhost {
-  color: #e8694a;
-  border-right: none;
-  box-shadow: inset 2px 0 0 rgba(232, 105, 74, 0.72);
-}
-
-.subTagSoldier {
-  color: #38bdf8;
-  border-left: none;
-  box-shadow: inset -2px 0 0 rgba(56, 189, 248, 0.72);
-}
-
-.subText {
-  display: inline-flex;
-  align-items: center;
-  padding: 7px 14px;
-  background: rgba(19, 20, 23, 0.84);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #e7e9ed;
-  font-size: 12.5px;
-  line-height: 1.4;
-  letter-spacing: 0.015em;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
-}
-
-.subCursor {
-  display: inline-block;
-  width: 5px;
-  height: 12px;
-  margin-left: 5px;
-  background: rgba(251, 189, 153, 0.85);
-  animation: blinkCursor 0.75s steps(2, end) infinite;
-}
-
-@keyframes pulseDot {
-  0%, 100% { opacity: 0.45; transform: scale(0.9); }
-  50% { opacity: 1; transform: scale(1.12); }
-}
-
-@keyframes blinkCursor {
-  0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0; }
-}
-
-@keyframes preloaderSnap {
-  0% {
-    transform: translate3d(-10px, 0, 0) skewX(-2deg);
-    clip-path: inset(0 0 0 0);
-  }
-  33% {
-    transform: translate3d(14px, -2px, 0) skewX(3deg);
-    clip-path: inset(16% 0 28% 0);
-  }
-  66% {
-    transform: translate3d(-8px, 2px, 0) scaleX(1.02);
-    clip-path: inset(0 0 8% 0);
-  }
-  100% {
-    transform: translate3d(0, 0, 0);
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-@keyframes preloaderTearRip {
-  0% {
-    opacity: 0.95;
-    transform: translate3d(18px, -3px, 0) scale(1.02) skewX(3deg);
-    clip-path: inset(10% 0 42% 0);
-    filter: brightness(1.35) contrast(1.4);
-  }
-  25% {
-    opacity: 0.75;
-    transform: translate3d(-26px, 4px, 0) scaleY(1.04) skewX(-4deg);
-    clip-path: inset(48% 0 14% 0);
-    filter: brightness(1.7) contrast(1.6) drop-shadow(-8px 0 0 #ff3b3b) drop-shadow(8px 0 0 #38bdf8);
-  }
-  50% {
-    opacity: 0.45;
-    transform: translate3d(22px, -2px, 0) skewX(2.5deg);
-    clip-path: inset(28% 0 36% 0);
-    filter: brightness(1.25) contrast(1.5);
-  }
-  75% {
-    opacity: 0.22;
-    transform: translate3d(-16px, 2px, 0);
-    clip-path: inset(64% 0 18% 0);
-    filter: brightness(1.5);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0);
-    clip-path: inset(0 0 100% 0);
-  }
-}
-
-@media (max-width: 720px) {
-  .topControls {
-    top: 14px;
-    right: 14px;
-  }
-
-  .centerColumn {
-    gap: 1.5rem;
-  }
-
-  .ringStage {
-    width: min(260px, 72vw);
-    height: min(260px, 72vw);
-  }
-
-  .logoSvg {
-    width: min(130px, 36vw);
-  }
-
-  .subRowGhost {
-    padding-left: 0;
-  }
-
-  .subRowSoldier {
-    padding-right: 0;
-  }
-
-  .subText {
-    font-size: 11.5px;
-    padding: 6px 10px;
-  }
-
-  .subTag {
-    font-size: 11px;
-    padding: 6px 9px;
+@keyframes minimalSpin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .statusDot,
-  .subCursor,
-  .preloaderGlitchPre,
-  .preloaderGlitchTear {
-    animation: none;
+  .spinner {
+    animation-duration: 1.4s;
+  }
+
+  .progressFill,
+  .overlay {
+    transition-duration: 0.15s;
   }
 }
