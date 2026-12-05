@@ -6,6 +6,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { DisableContextMenu } from '@/components/layout/DisableContextMenu';
 import { RefreshToHomeRedirect } from '@/components/layout/RefreshToHomeRedirect';
 import { TacticalPreloader } from '@/components/layout/TacticalPreloader';
+import { RouteTransitionLoader } from '@/components/layout/RouteTransitionLoader';
 import { AmbientStarfield } from '@/components/webgl/AmbientStarfield';
 import { LanguageProvider } from '@/context/LanguageContext';
 
@@ -98,6 +99,7 @@ export default function RootLayout({
           <DisableContextMenu />
           <RefreshToHomeRedirect />
           <TacticalPreloader />
+          <RouteTransitionLoader />
           <div className="grain-overlay" aria-hidden="true" />
           <AmbientStarfield />
           <Navbar />
