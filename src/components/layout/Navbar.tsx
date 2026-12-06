@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { siteConfig } from '@/config/site';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { GlitchIcon } from '@/components/ui/GlitchIcon';
+import { WhatsAppWidget } from '@/components/ui/WhatsAppWidget';
 import { useLanguage } from '@/context/LanguageContext';
 
 function formatClockInZone(date: Date, timeZone?: string): string {
@@ -507,17 +508,8 @@ export function Navbar() {
         <NavbarClock isLight={isLight} yourTimeLabel={t('nav_your_time')} />
       </div>
 
-      {/* 2. Fixed Bottom Floating Dock Navbar (Matching Gambar 3, Gambar 4 & Video Animation) */}
-      <div
-        style={{
-          position: 'fixed',
-          bottom: '1.35rem',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          zIndex: 95,
-          pointerEvents: 'auto',
-        }}
-      >
+      {/* 2. Fixed Bottom Floating Dock Navbar + WhatsApp Launcher */}
+      <div className="navbar-bottom-bar">
         <nav
           aria-label="Primary Dock Navigation"
           className="navbar-dock-surface"
@@ -531,6 +523,7 @@ export function Navbar() {
             dockLoopTriggerRef.current?.();
           }}
           style={{
+            pointerEvents: 'auto',
             display: 'inline-flex',
             alignItems: 'center',
             gap: '0.28rem',
@@ -721,6 +714,8 @@ export function Navbar() {
             );
           })}
         </nav>
+
+        <WhatsAppWidget isLight={isLight} />
       </div>
     </>
   );

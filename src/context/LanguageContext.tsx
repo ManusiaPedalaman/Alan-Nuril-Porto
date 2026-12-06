@@ -111,6 +111,45 @@ export interface Translations {
   about_saweria_title: string;
   about_saweria_sub: string;
   about_saweria_btn: string;
+
+  // Floating WhatsApp Chat Widget
+  wa_prompt_prefix: string;
+  wa_prompt_cta: string;
+  wa_header_title: string;
+  wa_header_sub: string;
+  wa_reply_note: string;
+  wa_role: string;
+  wa_prefill: string;
+  wa_aria_open: string;
+  wa_aria_close: string;
+
+  // Prayer Times & Full-Screen Adzan Alert
+  prayer_subuh: string;
+  prayer_terbit: string;
+  prayer_dzuhur: string;
+  prayer_ashar: string;
+  prayer_maghrib: string;
+  prayer_isya: string;
+  prayer_loading_loc: string;
+  prayer_toggle_grid: string;
+  prayer_test_btn: string;
+  prayer_reenable_btn: string;
+  prayer_unit_h: string;
+  prayer_unit_m: string;
+  prayer_unit_s: string;
+  adzan_eyebrow: string;
+  adzan_title_prefix: string;
+  adzan_desc: string;
+  adzan_audio_playing: string;
+  adzan_audio_tap: string;
+  adzan_audio_missing: string;
+  adzan_audio_play: string;
+  adzan_audio_mute: string;
+  adzan_confirm_btn: string;
+  adzan_non_muslim_btn: string;
+  adzan_auto_close_hint: string;
+  adzan_missing_countdown: string;
+  adzan_close_test: string;
 }
 
 const DICTIONARY: Record<Language, Translations> = {
@@ -216,6 +255,45 @@ const DICTIONARY: Record<Language, Translations> = {
     about_saweria_title: 'Voluntary Support',
     about_saweria_sub: 'Optional voluntary tip to support my personal creative work via Saweria.',
     about_saweria_btn: 'Support / Saweria',
+
+    wa_prompt_prefix: 'Need Help?',
+    wa_prompt_cta: 'Chat with us',
+    wa_header_title: 'Start a Conversation',
+    wa_header_sub: 'Hi! Click below to chat directly with Alan Nuril on WhatsApp.',
+    wa_reply_note: 'Typically replies within a few minutes.',
+    wa_role: 'Web Developer & Visual Designer',
+    wa_prefill:
+      'Hello Alan, I visited your ANDM portfolio website and would like to discuss a project or collaboration.',
+    wa_aria_open: 'Open WhatsApp chat',
+    wa_aria_close: 'Close WhatsApp chat',
+
+    prayer_subuh: 'Fajr',
+    prayer_terbit: 'Sunrise',
+    prayer_dzuhur: 'Dhuhr',
+    prayer_ashar: 'Asr',
+    prayer_maghrib: 'Maghrib',
+    prayer_isya: 'Isha',
+    prayer_loading_loc: 'Detecting location...',
+    prayer_toggle_grid: 'Toggle prayer schedule',
+    prayer_test_btn: 'Test Adzan',
+    prayer_reenable_btn: 'Enable Adzan Alert',
+    prayer_unit_h: 'h',
+    prayer_unit_m: 'm',
+    prayer_unit_s: 's',
+    adzan_eyebrow: 'PRAYER TIME REMINDER',
+    adzan_title_prefix: "It's Time for",
+    adzan_desc:
+      'Take a brief pause from your screen and perform your prayer first. May your day be filled with peace and blessings.',
+    adzan_audio_playing: 'Adzan audio playing',
+    adzan_audio_tap: 'Tap to play Adzan audio',
+    adzan_audio_missing: 'Adzan audio file not uploaded yet',
+    adzan_audio_play: 'Play Audio',
+    adzan_audio_mute: 'Mute',
+    adzan_confirm_btn: "Okay, I'll Pray First",
+    adzan_non_muslim_btn: "I'm non-Muslim 🙏",
+    adzan_auto_close_hint: 'Closes automatically once the Adzan finishes.',
+    adzan_missing_countdown: 'Auto-closing in',
+    adzan_close_test: 'Close Test Preview',
   },
   id: {
     nav_home: 'Beranda',
@@ -319,6 +397,45 @@ const DICTIONARY: Record<Language, Translations> = {
     about_saweria_title: 'Dukungan Sukarela',
     about_saweria_sub: 'Dukungan sukarela (opsional) untuk karya kreatif pribadi saya melalui Saweria.',
     about_saweria_btn: 'Dukung / Saweria',
+
+    wa_prompt_prefix: 'Butuh Bantuan?',
+    wa_prompt_cta: 'Chat kami',
+    wa_header_title: 'Mulai Percakapan',
+    wa_header_sub: 'Halo! Klik di bawah untuk langsung chat dengan Alan Nuril di WhatsApp.',
+    wa_reply_note: 'Biasanya membalas dalam beberapa menit.',
+    wa_role: 'Pengembang Web & Desainer Visual',
+    wa_prefill:
+      'Halo Alan, saya melihat website portofolio ANDM Anda dan ingin berdiskusi mengenai proyek atau kolaborasi.',
+    wa_aria_open: 'Buka chat WhatsApp',
+    wa_aria_close: 'Tutup chat WhatsApp',
+
+    prayer_subuh: 'Subuh',
+    prayer_terbit: 'Terbit',
+    prayer_dzuhur: 'Dzuhur',
+    prayer_ashar: 'Ashar',
+    prayer_maghrib: 'Maghrib',
+    prayer_isya: 'Isya',
+    prayer_loading_loc: 'Mendeteksi lokasi...',
+    prayer_toggle_grid: 'Buka/tutup jadwal sholat',
+    prayer_test_btn: 'Test Adzan',
+    prayer_reenable_btn: 'Aktifkan Pengingat Adzan',
+    prayer_unit_h: 'j',
+    prayer_unit_m: 'm',
+    prayer_unit_s: 'd',
+    adzan_eyebrow: 'PENGINGAT WAKTU SHOLAT',
+    adzan_title_prefix: 'Sudah Masuk Waktu',
+    adzan_desc:
+      'Yuk tinggalkan sejenak aktivitasmu dan tunaikan sholat terlebih dahulu. Semoga harimu selalu diberi keberkahan.',
+    adzan_audio_playing: 'Audio adzan diputar',
+    adzan_audio_tap: 'Ketuk untuk memutar audio adzan',
+    adzan_audio_missing: 'File audio adzan belum ditambahkan',
+    adzan_audio_play: 'Putar Adzan',
+    adzan_audio_mute: 'Bisukan',
+    adzan_confirm_btn: 'Oke, Saya Sholat Dulu',
+    adzan_non_muslim_btn: 'Saya non muslim bg 🙏',
+    adzan_auto_close_hint: 'Tertutup otomatis setelah adzan selesai.',
+    adzan_missing_countdown: 'Menutup otomatis dalam',
+    adzan_close_test: 'Tutup Preview',
   },
 };
 
