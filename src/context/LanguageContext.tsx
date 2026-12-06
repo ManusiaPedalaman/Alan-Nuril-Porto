@@ -140,6 +140,7 @@ export interface Translations {
   adzan_eyebrow: string;
   adzan_title_prefix: string;
   adzan_desc: string;
+  adzan_dua_arabic: string;
   adzan_audio_playing: string;
   adzan_audio_tap: string;
   adzan_audio_missing: string;
@@ -283,7 +284,8 @@ const DICTIONARY: Record<Language, Translations> = {
     adzan_eyebrow: 'PRAYER TIME REMINDER',
     adzan_title_prefix: "It's Time for",
     adzan_desc:
-      'Take a brief pause from your screen and perform your prayer first. May your day be filled with peace and blessings.',
+      'Take a brief pause from your screen and perform your prayer first. May Allah grant you safety, ease & blessings.',
+    adzan_dua_arabic: 'الحمد لله جز كم الله خيره',
     adzan_audio_playing: 'Adzan audio playing',
     adzan_audio_tap: 'Tap to play Adzan audio',
     adzan_audio_missing: 'Adzan audio file not uploaded yet',
@@ -425,7 +427,8 @@ const DICTIONARY: Record<Language, Translations> = {
     adzan_eyebrow: 'PENGINGAT WAKTU SHOLAT',
     adzan_title_prefix: 'Sudah Masuk Waktu',
     adzan_desc:
-      'Yuk tinggalkan sejenak aktivitasmu dan tunaikan sholat terlebih dahulu. Semoga harimu selalu diberi keberkahan.',
+      'Yuk tinggalkan sejenak aktivitasmu dan tunaikan sholat terlebih dahulu. Semoga Allah paring selamet, lancar & barokah.',
+    adzan_dua_arabic: 'الحمد لله جز كم الله خيره',
     adzan_audio_playing: 'Audio adzan diputar',
     adzan_audio_tap: 'Ketuk untuk memutar audio adzan',
     adzan_audio_missing: 'File audio adzan belum ditambahkan',

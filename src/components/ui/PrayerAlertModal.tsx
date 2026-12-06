@@ -64,6 +64,13 @@ export function PrayerAlertModal({
       ? `${t('adzan_missing_countdown')} ${missingCloseSeconds}${t('prayer_unit_s')}...`
       : t('adzan_auto_close_hint');
 
+  const handleModalClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (audioStatus !== 'blocked') return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('.andm-adzan-btn-skip, .andm-adzan-audio-btn')) return;
+    onToggleAudio();
+  };
+
   return createPortal(
     <div
       className="andm-adzan-overlay"
@@ -71,7 +78,7 @@ export function PrayerAlertModal({
       aria-modal="true"
       aria-labelledby="andm-adzan-title"
     >
-      <div className="andm-adzan-modal">
+      <div className="andm-adzan-modal" onClick={handleModalClick}>
         <div className="andm-adzan-glow" aria-hidden="true" />
 
         <div className="andm-adzan-badge-icon" aria-hidden="true">
@@ -102,6 +109,10 @@ export function PrayerAlertModal({
         <div className="andm-adzan-time-pill">{activeAlert.time}</div>
 
         <p className="andm-adzan-desc">{t('adzan_desc')}</p>
+
+        <p className="andm-adzan-arabic" dir="rtl" lang="ar">
+          {t('adzan_dua_arabic')}
+        </p>
 
         <div className="andm-adzan-audio-bar">
           <div className="andm-adzan-audio-info">

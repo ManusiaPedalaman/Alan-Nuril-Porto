@@ -4183,13 +4183,15 @@ button, input, textarea {
 .st-word {
   display: inline-block;
   white-space: nowrap;
+  vertical-align: baseline;
 }
 
 .st-char-mask {
   display: inline-block;
   position: relative;
   overflow: hidden;
-  vertical-align: bottom;
+  overflow: clip;
+  vertical-align: baseline;
   padding: 0.1em 0.03em;
   margin: -0.1em -0.03em;
 }
@@ -4222,6 +4224,25 @@ button, input, textarea {
 
 .st-root.is-revealed .st-char {
   animation: splitCharSlideIn var(--st-dur, 560ms) cubic-bezier(0.22, 1, 0.36, 1) var(--char-delay, 0ms) both;
+}
+
+.st-root.is-settled .st-char-mask {
+  display: inline;
+  overflow: visible;
+  padding: 0;
+  margin: 0;
+  vertical-align: baseline;
+}
+
+.st-root.is-settled .st-char-mask::before {
+  display: none;
+}
+
+.st-root.is-settled .st-char {
+  display: inline;
+  animation: none;
+  transform: none;
+  opacity: 1;
 }
 
 @keyframes splitCharSlideIn {
@@ -6768,12 +6789,22 @@ html[data-theme='light'] .andm-prayer-util-btn.is-accent {
 }
 
 .andm-adzan-desc {
-  margin: 0.95rem auto 1.25rem;
+  margin: 0.95rem auto 0.55rem;
   max-width: 38ch;
   font-family: var(--font-sans);
   font-size: 0.86rem;
   line-height: 1.62;
   color: rgba(255, 255, 255, 0.72);
+}
+
+.andm-adzan-arabic {
+  margin: 0 auto 1.2rem;
+  font-family: 'Amiri', 'Scheherazade New', 'Traditional Arabic', 'Segoe UI', serif;
+  font-size: 1.18rem;
+  font-weight: 500;
+  line-height: 1.75;
+  letter-spacing: 0;
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .andm-adzan-audio-bar {
@@ -6932,6 +6963,10 @@ html[data-theme='light'] .andm-adzan-time-pill {
 
 html[data-theme='light'] .andm-adzan-desc {
   color: rgba(17, 17, 20, 0.7);
+}
+
+html[data-theme='light'] .andm-adzan-arabic {
+  color: rgba(17, 17, 20, 0.9);
 }
 
 html[data-theme='light'] .andm-adzan-audio-bar {

@@ -37,6 +37,15 @@ export type AudioStatus = 'idle' | 'playing' | 'paused' | 'blocked' | 'missing';
 const OPT_OUT_STORAGE_KEY = 'andm_prayer_opted_out';
 const DISMISSED_STORAGE_KEY = 'andm_prayer_dismissed_slot';
 const CACHE_PREFIX = 'andm_prayer_cache_v1';
+const ADZAN_WINDOW_SEC = 5 * 60;
+
+function isInitialPreloaderBusy(): boolean {
+  if (typeof document === 'undefined') return false;
+  return (
+    document.documentElement.dataset.preloaderBusy === 'true' ||
+    document.documentElement.dataset.preloaderActive === 'true'
+  );
+}
 
 const WAJIB_ORDER: WajibPrayerKey[] = ['subuh', 'dzuhur', 'ashar', 'maghrib', 'isya'];
 
@@ -105,6 +114,12 @@ const FALLBACK_TIMINGS: Record<PrayerKey, string> = {
   ashar: '14:47',
   maghrib: '17:37',
   isya: '18:53',
+};
+
+const INITIAL_NEXT_PRAYER: NextPrayerInfo = {
+  key: 'subuh',
+  time: '--:--',
+  remaining: { h: 0, m: 0, s: 0 },
 };
 
 function getZonedClockParts(date: Date, timeZone?: string) {
@@ -206,12 +221,8 @@ function computeNextPrayer(
 
 export function usePrayerTimes() {
   const [schedule, setSchedule] = useState<PrayerScheduleData | null>(null);
-  const [nextPrayer, setNextPrayer] = useState<NextPrayerInfo>(() =>
-    computeNextPrayer(FALLBACK_TIMINGS, getZonedClockParts(new Date()).secondsOfDay)
-  );
-  const [formattedDate, setFormattedDate] = useState<string>(() =>
-    getZonedClockParts(new Date()).formattedDate
-  );
+  const [nextPrayer, setNextPrayer] = useState<NextPrayerInfo>(INITIAL_NEXT_PRAYER);
+  const [formattedDate, setFormattedDate] = useState<string>('--/--/----');
   const [optedOut, setOptedOut] = useState<boolean>(false);
   const [isLocalhost, setIsLocalhost] = useState<boolean>(false);
   const [activeAlert, setActiveAlert] = useState<ActivePrayerAlert | null>(null);
@@ -221,7 +232,7 @@ export function usePrayerTimes() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const optedOutRef = useRef<boolean>(false);
   const activeAlertRef = useRef<ActivePrayerAlert | null>(null);
-  const scheduleDateKeyRef = useRef<string>(getZonedClockParts(new Date()).dateKey);
+  const scheduleDateKeyRef = useRef<string>('');
 
   optedOutRef.current = optedOut;
   activeAlertRef.current = activeAlert;
@@ -451,16 +462,26 @@ export function usePrayerTimes() {
 
     const tick = () => {
       const parts = getZonedClockParts(new Date(), activeTz);
+      if (!schedule?.dateKey) {
+        scheduleDateKeyRef.current = parts.dateKey;
+      }
       setFormattedDate(parts.formattedDate);
       setNextPrayer(computeNextPrayer(activeTimings, parts.secondsOfDay));
 
-      if (!schedule || optedOutRef.current || activeAlertRef.current) {
+      if (
+        !schedule ||
+        optedOutRef.current ||
+        activeAlertRef.current ||
+        isInitialPreloaderBusy()
+      ) {
         return;
       }
 
       for (const key of WAJIB_ORDER) {
         const targetTime = activeTimings[key];
-        if (parts.hhmm === targetTime) {
+        const targetSec = parseTimeToSeconds(targetTime);
+        const elapsedSinceAdzan = parts.secondsOfDay - targetSec;
+        if (elapsedSinceAdzan >= 0 && elapsedSinceAdzan < ADZAN_WINDOW_SEC) {
           const slotTag = `${parts.dateKey}:${key}`;
           let alreadyDismissed = false;
           try {
@@ -474,6 +495,10 @@ export function usePrayerTimes() {
           break;
         }
       }
+    };
+
+    const handlePreloaderDone = () => {
+      tick();
     };
 
     const handleVisibility = () => {
@@ -495,10 +520,12 @@ export function usePrayerTimes() {
       timer = window.setInterval(tick, 1000);
     }
     document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('andm-preloader-done', handlePreloaderDone);
 
     return () => {
       if (timer) window.clearInterval(timer);
       document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('andm-preloader-done', handlePreloaderDone);
     };
   }, [openAlert, schedule]);
 

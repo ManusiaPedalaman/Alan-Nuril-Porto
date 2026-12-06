@@ -107,9 +107,12 @@ export function PrayerTimesCard({
   };
 
   const nextName = labelMap[nextPrayer.key];
-  const countdownText = `${nextPrayer.remaining.h}${t('prayer_unit_h')} ${nextPrayer.remaining.m}${t(
-    'prayer_unit_m'
-  )} ${nextPrayer.remaining.s}${t('prayer_unit_s')}`;
+  const countdownText =
+    nextPrayer.time === '--:--'
+      ? '--:--:--'
+      : `${nextPrayer.remaining.h}${t('prayer_unit_h')} ${nextPrayer.remaining.m}${t(
+          'prayer_unit_m'
+        )} ${nextPrayer.remaining.s}${t('prayer_unit_s')}`;
 
   const locationText = schedule
     ? `${schedule.city}, ${schedule.country}`

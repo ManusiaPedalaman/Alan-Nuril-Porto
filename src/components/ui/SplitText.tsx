@@ -94,12 +94,12 @@ export function SplitText({
   const [revealed, setRevealed] = useState(false);
   const [settled, setSettled] = useState(false);
 
-  const { lines, perCharMs, totalChars } = useMemo(() => {
-    const rawLines = text.split('\n');
+  const { lines, rawLines, perCharMs, totalChars } = useMemo(() => {
+    const splitLines = text.split('\n');
     const useWordTokens = mode === 'words' || (mode === 'auto' && text.length > 72);
     let globalIdx = 0;
 
-    const parsedLines: LineToken[][] = rawLines.map((lineStr, lineIdx) => {
+    const parsedLines: LineToken[][] = splitLines.map((lineStr, lineIdx) => {
       const parts = lineStr.split(/( +)/);
       const tokens: LineToken[] = [];
 
@@ -122,7 +122,7 @@ export function SplitText({
     });
 
     const computedStep = Math.min(step, Math.max(6, Math.round(maxSweep / Math.max(1, globalIdx))));
-    return { lines: parsedLines, perCharMs: computedStep, totalChars: globalIdx };
+    return { lines: parsedLines, rawLines: splitLines, perCharMs: computedStep, totalChars: globalIdx };
   }, [text, step, maxSweep, mode]);
 
   useEffect(() => {
@@ -199,31 +199,42 @@ export function SplitText({
       style={{ ...style, '--st-dur': `${duration}ms` } as React.CSSProperties}
     >
       <span className="sr-only">{text}</span>
-      <span key={text} aria-hidden="true">
-        {lines.map((lineTokens, lineIdx) => (
-          <React.Fragment key={`l-${lineIdx}`}>
-            {lineTokens.map((token) =>
-              token.type === 'space' ? (
-                <React.Fragment key={token.key}>{token.value}</React.Fragment>
-              ) : (
-                <span key={token.key} className="st-word">
-                  {token.chars.map((c) => (
-                    <span
-                      key={`${token.key}-${c.index}`}
-                      className="st-char-mask"
-                      data-char={c.ch}
-                      style={{ '--char-delay': `${delay + c.index * perCharMs}ms` } as React.CSSProperties}
-                    >
-                      <span className="st-char">{c.ch}</span>
-                    </span>
-                  ))}
-                </span>
-              )
-            )}
-            {lineIdx < lines.length - 1 && <br />}
-          </React.Fragment>
-        ))}
-      </span>
+      {settled ? (
+        <span aria-hidden="true">
+          {rawLines.map((lineStr, lineIdx) => (
+            <React.Fragment key={`sl-${lineIdx}`}>
+              {lineStr}
+              {lineIdx < rawLines.length - 1 && <br />}
+            </React.Fragment>
+          ))}
+        </span>
+      ) : (
+        <span key={text} aria-hidden="true">
+          {lines.map((lineTokens, lineIdx) => (
+            <React.Fragment key={`l-${lineIdx}`}>
+              {lineTokens.map((token) =>
+                token.type === 'space' ? (
+                  <React.Fragment key={token.key}>{token.value}</React.Fragment>
+                ) : (
+                  <span key={token.key} className="st-word">
+                    {token.chars.map((c) => (
+                      <span
+                        key={`${token.key}-${c.index}`}
+                        className="st-char-mask"
+                        data-char={c.ch}
+                        style={{ '--char-delay': `${delay + c.index * perCharMs}ms` } as React.CSSProperties}
+                      >
+                        <span className="st-char">{c.ch}</span>
+                      </span>
+                    ))}
+                  </span>
+                )
+              )}
+              {lineIdx < lines.length - 1 && <br />}
+            </React.Fragment>
+          ))}
+        </span>
+      )}
     </span>
   );
 }

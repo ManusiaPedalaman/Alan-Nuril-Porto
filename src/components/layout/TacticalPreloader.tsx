@@ -160,6 +160,17 @@ export function TacticalPreloader() {
     };
   }, [visible, glitchStage]);
 
+  // Signal full preloader completion (after glitch exit & SFX finish) for post-loading modals
+  useEffect(() => {
+    const busy = visible && glitchStage !== 'done';
+    if (busy) {
+      document.documentElement.dataset.preloaderBusy = 'true';
+    } else if (document.documentElement.dataset.preloaderBusy) {
+      delete document.documentElement.dataset.preloaderBusy;
+      window.dispatchEvent(new CustomEvent('andm-preloader-done'));
+    }
+  }, [visible, glitchStage]);
+
   // Global cleanup on unmount
   useEffect(() => {
     return () => {
@@ -169,6 +180,10 @@ export function TacticalPreloader() {
       if (document.documentElement.dataset.preloaderActive) {
         delete document.documentElement.dataset.preloaderActive;
         window.dispatchEvent(new CustomEvent('andm-preloader-revealed'));
+      }
+      if (document.documentElement.dataset.preloaderBusy) {
+        delete document.documentElement.dataset.preloaderBusy;
+        window.dispatchEvent(new CustomEvent('andm-preloader-done'));
       }
       document.body.style.overflow = '';
     };
