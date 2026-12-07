@@ -29,6 +29,8 @@ export function QuoteSection() {
       data-frame-active={isActive ? 'true' : 'false'}
       style={{
         position: 'relative',
+        width: '100%',
+        maxWidth: '100%',
         paddingTop: '7rem',
         paddingBottom: '8rem',
         overflow: 'hidden',

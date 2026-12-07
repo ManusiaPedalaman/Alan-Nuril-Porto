@@ -35,9 +35,51 @@ export interface ActivePrayerAlert {
 export type AudioStatus = 'idle' | 'playing' | 'paused' | 'blocked' | 'missing';
 
 const OPT_OUT_STORAGE_KEY = 'andm_prayer_opted_out';
-const DISMISSED_STORAGE_KEY = 'andm_prayer_dismissed_slot';
+const LEGACY_DISMISSED_STORAGE_KEY = 'andm_prayer_dismissed_slot';
 const CACHE_PREFIX = 'andm_prayer_cache_v1';
-const ADZAN_WINDOW_SEC = 5 * 60;
+export const ADZAN_GRACE_AFTER_AUDIO_SEC = 30 * 60;
+const DEFAULT_ADZAN_AUDIO_DURATION_SEC = 180;
+
+// Probed duration (in whole seconds rounded up) for every adzan MP3 track so
+// total active window = prayer_time + audio_duration + 30 minutes works even before metadata loads.
+const ADZAN_AUDIO_DURATIONS_SEC: Record<string, number> = {
+  '/audio/adzan/subuh-1.mp3': 182,
+  '/audio/adzan/subuh-2.mp3': 558,
+  '/audio/adzan/adzan-1.mp3': 269,
+  '/audio/adzan/adzan-2.mp3': 406,
+  '/audio/adzan/adzan-3.mp3': 369,
+  '/audio/adzan/adzan-4.mp3': 421,
+  '/audio/adzan/adzan-5.mp3': 434,
+  '/audio/adzan/adzan-6.mp3': 414,
+  '/audio/adzan/adzan-7.mp3': 346,
+  '/audio/adzan/adzan-8.mp3': 508,
+  '/audio/adzan/adzan-9.mp3': 510,
+  '/audio/adzan/adzan-10.mp3': 472,
+  '/audio/adzan/adzan-11.mp3': 295,
+  '/audio/adzan/adzan-12.mp3': 211,
+  '/audio/adzan/adzan-13.mp3': 159,
+};
+
+// Persists across SPA route switches within the same document lifecycle, while
+// automatically resetting on browser reload or reopening the tab.
+const completedSlotsInPageLoad = new Set<string>();
+const runtimeAudioDurations = new Map<string, number>();
+
+export function getAdzanAudioDurationSec(audioSrc: string): number {
+  const cached = runtimeAudioDurations.get(audioSrc);
+  if (cached && Number.isFinite(cached) && cached > 0) {
+    return cached;
+  }
+  return ADZAN_AUDIO_DURATIONS_SEC[audioSrc] ?? DEFAULT_ADZAN_AUDIO_DURATION_SEC;
+}
+
+export function getAdzanWindowSec(audioSrc: string): number {
+  return getAdzanAudioDurationSec(audioSrc) + ADZAN_GRACE_AFTER_AUDIO_SEC;
+}
+
+export function isWithinAdzanWindow(elapsedSinceAdzanSec: number, windowSec: number): boolean {
+  return elapsedSinceAdzanSec >= 0 && elapsedSinceAdzanSec < windowSec;
+}
 
 function isInitialPreloaderBusy(): boolean {
   if (typeof document === 'undefined') return false;
@@ -245,6 +287,7 @@ export function usePrayerTimes() {
     if (current) {
       current.onerror = null;
       current.onended = null;
+      current.onloadedmetadata = null;
       current.pause();
       try {
         current.currentTime = 0;
@@ -262,11 +305,7 @@ export function usePrayerTimes() {
     setMissingCloseSeconds(null);
     if (alert && !alert.isTest) {
       const dateKey = scheduleDateKeyRef.current;
-      try {
-        sessionStorage.setItem(DISMISSED_STORAGE_KEY, `${dateKey}:${alert.key}`);
-      } catch {
-        // storage unavailable
-      }
+      completedSlotsInPageLoad.add(`${dateKey}:${alert.key}`);
     }
     activeAlertRef.current = null;
     setActiveAlert(null);
@@ -278,6 +317,12 @@ export function usePrayerTimes() {
       const audio = new Audio(src);
       audio.preload = 'auto';
       audioRef.current = audio;
+
+      audio.onloadedmetadata = () => {
+        if (Number.isFinite(audio.duration) && audio.duration > 0) {
+          runtimeAudioDurations.set(src, Math.ceil(audio.duration));
+        }
+      };
 
       audio.onerror = () => {
         if (audioRef.current === audio) {
@@ -383,6 +428,7 @@ export function usePrayerTimes() {
     setIsLocalhost(host === 'localhost' || host === '127.0.0.1');
 
     try {
+      sessionStorage.removeItem(LEGACY_DISMISSED_STORAGE_KEY);
       const savedOptOut = localStorage.getItem(OPT_OUT_STORAGE_KEY) === 'true';
       optedOutRef.current = savedOptOut;
       setOptedOut(savedOptOut);
@@ -481,15 +527,12 @@ export function usePrayerTimes() {
         const targetTime = activeTimings[key];
         const targetSec = parseTimeToSeconds(targetTime);
         const elapsedSinceAdzan = parts.secondsOfDay - targetSec;
-        if (elapsedSinceAdzan >= 0 && elapsedSinceAdzan < ADZAN_WINDOW_SEC) {
+        const audioSrc = getAdzanAudioForDate(key, parts.dateKey);
+        const windowSec = getAdzanWindowSec(audioSrc);
+
+        if (isWithinAdzanWindow(elapsedSinceAdzan, windowSec)) {
           const slotTag = `${parts.dateKey}:${key}`;
-          let alreadyDismissed = false;
-          try {
-            alreadyDismissed = sessionStorage.getItem(DISMISSED_STORAGE_KEY) === slotTag;
-          } catch {
-            // ignore
-          }
-          if (!alreadyDismissed) {
+          if (!completedSlotsInPageLoad.has(slotTag)) {
             openAlert(key, targetTime, false, parts.dateKey);
           }
           break;

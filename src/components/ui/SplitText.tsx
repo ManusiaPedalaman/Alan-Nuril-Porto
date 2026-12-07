@@ -93,6 +93,7 @@ export function SplitText({
   const inViewRef = useRef<boolean>(Boolean(immediate));
   const [revealed, setRevealed] = useState(false);
   const [settled, setSettled] = useState(false);
+  const [allowTextSwap, setAllowTextSwap] = useState(false);
 
   const { lines, rawLines, perCharMs, totalChars } = useMemo(() => {
     const splitLines = text.split('\n');
@@ -128,10 +129,19 @@ export function SplitText({
   useEffect(() => {
     if (!revealed) {
       setSettled(false);
+      setAllowTextSwap(false);
       return;
     }
     const settleAfterMs = delay + Math.max(0, totalChars - 1) * perCharMs + duration + 100;
-    const timer = window.setTimeout(() => setSettled(true), settleAfterMs);
+    const timer = window.setTimeout(() => {
+      const rootEl = document.documentElement;
+      const isTranslated =
+        rootEl.classList.contains('translated-ltr') ||
+        rootEl.classList.contains('translated-rtl') ||
+        Boolean(rootRef.current?.querySelector('font'));
+      setSettled(true);
+      setAllowTextSwap(!isTranslated);
+    }, settleAfterMs);
     return () => window.clearTimeout(timer);
   }, [revealed, delay, totalChars, perCharMs, duration]);
 
@@ -198,8 +208,10 @@ export function SplitText({
       }${className ? ` ${className}` : ''}`}
       style={{ ...style, '--st-dur': `${duration}ms` } as React.CSSProperties}
     >
-      <span className="sr-only">{text}</span>
-      {settled ? (
+      <span className="sr-only" translate="no">
+        {text}
+      </span>
+      {allowTextSwap ? (
         <span aria-hidden="true">
           {rawLines.map((lineStr, lineIdx) => (
             <React.Fragment key={`sl-${lineIdx}`}>

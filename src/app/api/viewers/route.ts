@@ -3,19 +3,64 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { checkRateLimit, getClientIp } from '@/lib/security/rate-limiter';
 
-const REDIS_KEY = 'andm:total_views';
-const IP_SEEN_KEY_PREFIX = 'andm:seen:';
-const IP_DEDUPE_TTL_SECONDS = 86_400; // 24 hours
-const MAX_VIEWS = 1_000_000_000;
-const MAX_FALLBACK_SEEN_IPS = 5_000;
+const COUNT_KEY = 'andm:{views}:count';
+const CYCLE_KEY = 'andm:{views}:cycle';
+const SEEN_SET_KEY = 'andm:{views}:seen';
+const MAX_VIEWS_PER_CYCLE = 1000;
+const VISITOR_ID_REGEX = /^[a-zA-Z0-9_-]{12,128}$/;
 
 const NO_STORE_HEADERS = {
   'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
 };
 
+const LUA_RECORD_VIEW_SCRIPT = `
+local countKey = KEYS[1]
+local cycleKey = KEYS[2]
+local seenKey = KEYS[3]
+local visitorHash = ARGV[1]
+local maxViews = tonumber(ARGV[2])
+
+local count = tonumber(redis.call('GET', countKey) or '0')
+local cycle = tonumber(redis.call('GET', cycleKey) or '1')
+if not cycle or cycle < 1 then cycle = 1 end
+
+if count > maxViews then
+  redis.call('DEL', seenKey)
+  cycle = cycle + 1
+  count = 0
+  redis.call('SET', cycleKey, tostring(cycle))
+  redis.call('SET', countKey, '0')
+end
+
+local added = redis.call('SADD', seenKey, visitorHash)
+if added == 1 then
+  count = count + 1
+  if count > maxViews then
+    redis.call('DEL', seenKey)
+    redis.call('SADD', seenKey, visitorHash)
+    cycle = cycle + 1
+    count = 1
+    redis.call('SET', cycleKey, tostring(cycle))
+    redis.call('SET', countKey, '1')
+    return {1, cycle, 1}
+  end
+  redis.call('SET', countKey, tostring(count))
+  redis.call('SET', cycleKey, tostring(cycle))
+  return {count, cycle, 0}
+end
+
+if count < 1 then
+  count = 1
+  redis.call('SET', countKey, '1')
+end
+redis.call('SET', cycleKey, tostring(cycle))
+return {count, cycle, 0}
+`;
+
 const globalForViews = globalThis as unknown as {
   __andmTotalViewsFallback?: number;
-  __andmSeenIpFallback?: Map<string, number>;
+  __andmViewsCycleFallback?: number;
+  __andmSeenVisitorsFallback?: Set<string>;
 };
 
 function getUpstashConfig(): { url: string; token: string } | null {
@@ -37,13 +82,13 @@ function getUpstashConfig(): { url: string; token: string } | null {
   return { url: url.replace(/\/+$/, ''), token };
 }
 
-function hashClientIp(ip: string, saltSource: string): string {
+function hashVisitorIdentifier(rawId: string, saltSource: string): string {
   const salt = (
     process.env.VIEWER_IP_SALT ||
     saltSource ||
     'andm-views-local-salt'
   ).trim();
-  return createHash('sha256').update(`${salt}:${ip}`).digest('hex').slice(0, 32);
+  return createHash('sha256').update(`${salt}:${rawId}`).digest('hex').slice(0, 32);
 }
 
 async function runUpstashCommand(
@@ -73,63 +118,109 @@ async function runUpstashCommand(
   return data.result;
 }
 
-async function readUpstashCount(url: string, token: string): Promise<number> {
-  const raw = await runUpstashCommand(url, token, ['GET', REDIS_KEY]);
-  let count = raw === null || raw === undefined ? 1 : Number(raw);
-  if (!Number.isFinite(count) || count < 1) {
-    return 1;
+function normalizePositiveInt(raw: unknown, fallback: number): number {
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n < 1) {
+    return fallback;
   }
-  if (count > MAX_VIEWS) {
-    await runUpstashCommand(url, token, ['SET', REDIS_KEY, '1']);
-    return 1;
-  }
-  return Math.floor(count);
+  return Math.floor(n);
 }
 
-function getFallbackCount(): number {
-  return Math.max(1, globalForViews.__andmTotalViewsFallback ?? 1);
-}
+async function readUpstashState(
+  url: string,
+  token: string
+): Promise<{ viewers: number; cycle: number }> {
+  const [rawCount, rawCycle] = await Promise.all([
+    runUpstashCommand(url, token, ['GET', COUNT_KEY]),
+    runUpstashCommand(url, token, ['GET', CYCLE_KEY]),
+  ]);
 
-function incrementFallbackCount(): number {
-  const current = globalForViews.__andmTotalViewsFallback ?? 0;
-  let next = current + 1;
-  if (next > MAX_VIEWS) {
-    next = 1;
+  let viewers = normalizePositiveInt(rawCount, 1);
+  let cycle = normalizePositiveInt(rawCycle, 1);
+
+  if (viewers > MAX_VIEWS_PER_CYCLE) {
+    viewers = 1;
+    cycle += 1;
+    await Promise.all([
+      runUpstashCommand(url, token, ['DEL', SEEN_SET_KEY]),
+      runUpstashCommand(url, token, ['SET', COUNT_KEY, '1']),
+      runUpstashCommand(url, token, ['SET', CYCLE_KEY, String(cycle)]),
+    ]);
   }
-  globalForViews.__andmTotalViewsFallback = next;
-  return Math.max(1, next);
+
+  return { viewers, cycle };
 }
 
-function markSeenFallbackAndShouldIncrement(ipHash: string, now: number): boolean {
-  const seenMap =
-    globalForViews.__andmSeenIpFallback ??
-    (globalForViews.__andmSeenIpFallback = new Map<string, number>());
-  const ttlMs = IP_DEDUPE_TTL_SECONDS * 1000;
+function getFallbackState(): { viewers: number; cycle: number } {
+  const viewers = normalizePositiveInt(globalForViews.__andmTotalViewsFallback, 1);
+  const cycle = normalizePositiveInt(globalForViews.__andmViewsCycleFallback, 1);
+  return {
+    viewers: viewers > MAX_VIEWS_PER_CYCLE ? 1 : viewers,
+    cycle,
+  };
+}
 
-  for (const [key, seenAt] of seenMap.entries()) {
-    if (now - seenAt >= ttlMs) {
-      seenMap.delete(key);
+function recordFallbackView(visitorHash: string): {
+  viewers: number;
+  cycle: number;
+  resetOccurred: boolean;
+} {
+  let count = globalForViews.__andmTotalViewsFallback ?? 0;
+  let cycle = normalizePositiveInt(globalForViews.__andmViewsCycleFallback, 1);
+  const seenSet =
+    globalForViews.__andmSeenVisitorsFallback ??
+    (globalForViews.__andmSeenVisitorsFallback = new Set<string>());
+
+  if (count > MAX_VIEWS_PER_CYCLE) {
+    seenSet.clear();
+    cycle += 1;
+    count = 0;
+  }
+
+  if (!seenSet.has(visitorHash)) {
+    const next = count + 1;
+    if (next > MAX_VIEWS_PER_CYCLE) {
+      seenSet.clear();
+      seenSet.add(visitorHash);
+      cycle += 1;
+      count = 1;
+      globalForViews.__andmTotalViewsFallback = count;
+      globalForViews.__andmViewsCycleFallback = cycle;
+      return { viewers: count, cycle, resetOccurred: true };
     }
+
+    seenSet.add(visitorHash);
+    count = next;
+    globalForViews.__andmTotalViewsFallback = count;
+    globalForViews.__andmViewsCycleFallback = cycle;
+    return { viewers: Math.max(1, count), cycle, resetOccurred: false };
   }
 
-  if (seenMap.has(ipHash)) {
-    return false;
-  }
+  count = Math.max(1, count);
+  globalForViews.__andmTotalViewsFallback = count;
+  globalForViews.__andmViewsCycleFallback = cycle;
+  return { viewers: count, cycle, resetOccurred: false };
+}
 
-  if (seenMap.size >= MAX_FALLBACK_SEEN_IPS) {
-    const oldestKey = seenMap.keys().next().value;
-    if (oldestKey) {
-      seenMap.delete(oldestKey);
+async function extractVisitorIdentifier(
+  req: NextRequest,
+  clientIp: string
+): Promise<string> {
+  try {
+    const body = (await req.json()) as { visitorId?: unknown } | null;
+    const candidate = typeof body?.visitorId === 'string' ? body.visitorId.trim() : '';
+    if (VISITOR_ID_REGEX.test(candidate)) {
+      return `vid:${candidate}`;
     }
+  } catch {
+    // Ignore empty or non-JSON bodies cleanly and fall back to IP
   }
-
-  seenMap.set(ipHash, now);
-  return true;
+  return `ip:${clientIp}`;
 }
 
 export async function GET(req: NextRequest) {
   const clientIp = getClientIp(req.headers);
-  const rl = checkRateLimit(`viewers_get_${clientIp}`, 60, 60);
+  const rl = checkRateLimit(`viewers_get_${clientIp}`, 90, 60);
   if (!rl.success) {
     return NextResponse.json(
       { error: 'Too many requests' },
@@ -139,20 +230,29 @@ export async function GET(req: NextRequest) {
 
   const config = getUpstashConfig();
   if (!config) {
-    return NextResponse.json({ viewers: getFallbackCount() }, { headers: NO_STORE_HEADERS });
+    return NextResponse.json(
+      { ...getFallbackState(), maxViews: MAX_VIEWS_PER_CYCLE },
+      { headers: NO_STORE_HEADERS }
+    );
   }
 
   try {
-    const count = await readUpstashCount(config.url, config.token);
-    return NextResponse.json({ viewers: count }, { headers: NO_STORE_HEADERS });
+    const state = await readUpstashState(config.url, config.token);
+    return NextResponse.json(
+      { ...state, maxViews: MAX_VIEWS_PER_CYCLE },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch {
-    return NextResponse.json({ viewers: getFallbackCount() }, { headers: NO_STORE_HEADERS });
+    return NextResponse.json(
+      { ...getFallbackState(), maxViews: MAX_VIEWS_PER_CYCLE },
+      { headers: NO_STORE_HEADERS }
+    );
   }
 }
 
 export async function POST(req: NextRequest) {
   const clientIp = getClientIp(req.headers);
-  const rl = checkRateLimit(`viewers_post_${clientIp}`, 10, 60);
+  const rl = checkRateLimit(`viewers_post_${clientIp}`, 30, 60);
   if (!rl.success) {
     return NextResponse.json(
       { error: 'Too many requests' },
@@ -161,42 +261,48 @@ export async function POST(req: NextRequest) {
   }
 
   const config = getUpstashConfig();
-  const ipHash = hashClientIp(clientIp, config?.token ?? '');
+  const rawIdentifier = await extractVisitorIdentifier(req, clientIp);
+  const visitorHash = hashVisitorIdentifier(rawIdentifier, config?.token ?? '');
 
   if (!config) {
-    const viewers = markSeenFallbackAndShouldIncrement(ipHash, Date.now())
-      ? incrementFallbackCount()
-      : getFallbackCount();
-    return NextResponse.json({ viewers }, { headers: NO_STORE_HEADERS });
+    const { viewers, cycle } = recordFallbackView(visitorHash);
+    return NextResponse.json(
+      { viewers, cycle, maxViews: MAX_VIEWS_PER_CYCLE },
+      { headers: NO_STORE_HEADERS }
+    );
   }
 
   try {
-    const markResult = await runUpstashCommand(config.url, config.token, [
-      'SET',
-      `${IP_SEEN_KEY_PREFIX}${ipHash}`,
-      '1',
-      'EX',
-      String(IP_DEDUPE_TTL_SECONDS),
-      'NX',
+    const result = await runUpstashCommand(config.url, config.token, [
+      'EVAL',
+      LUA_RECORD_VIEW_SCRIPT,
+      '3',
+      COUNT_KEY,
+      CYCLE_KEY,
+      SEEN_SET_KEY,
+      visitorHash,
+      String(MAX_VIEWS_PER_CYCLE),
     ]);
 
-    if (markResult !== 'OK') {
-      const current = await readUpstashCount(config.url, config.token);
-      return NextResponse.json({ viewers: current }, { headers: NO_STORE_HEADERS });
+    if (Array.isArray(result) && result.length >= 2) {
+      const viewers = normalizePositiveInt(result[0], 1);
+      const cycle = normalizePositiveInt(result[1], 1);
+      return NextResponse.json(
+        { viewers, cycle, maxViews: MAX_VIEWS_PER_CYCLE },
+        { headers: NO_STORE_HEADERS }
+      );
     }
 
-    const raw = await runUpstashCommand(config.url, config.token, ['INCR', REDIS_KEY]);
-    let count = Number(raw);
-    if (!Number.isFinite(count) || count < 1 || count > MAX_VIEWS) {
-      await runUpstashCommand(config.url, config.token, ['SET', REDIS_KEY, '1']);
-      count = 1;
-    }
-
-    return NextResponse.json({ viewers: Math.floor(count) }, { headers: NO_STORE_HEADERS });
+    const fallbackState = await readUpstashState(config.url, config.token);
+    return NextResponse.json(
+      { ...fallbackState, maxViews: MAX_VIEWS_PER_CYCLE },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch {
-    const viewers = markSeenFallbackAndShouldIncrement(ipHash, Date.now())
-      ? incrementFallbackCount()
-      : getFallbackCount();
-    return NextResponse.json({ viewers }, { headers: NO_STORE_HEADERS });
+    const { viewers, cycle } = recordFallbackView(visitorHash);
+    return NextResponse.json(
+      { viewers, cycle, maxViews: MAX_VIEWS_PER_CYCLE },
+      { headers: NO_STORE_HEADERS }
+    );
   }
 }

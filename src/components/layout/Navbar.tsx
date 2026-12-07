@@ -241,6 +241,7 @@ const NavbarClock = React.memo(function NavbarClock({
       }}
     >
       <span
+        translate="no"
         style={{
           fontSize: 'clamp(0.76rem, 0.9vw, 0.86rem)',
           letterSpacing: '0.03em',
@@ -473,6 +474,9 @@ export function Navbar() {
           top: 0,
           left: 0,
           right: 0,
+          width: '100%',
+          maxWidth: '100%',
+          overflow: 'hidden',
           zIndex: 88,
           display: 'flex',
           alignItems: 'flex-start',

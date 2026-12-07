@@ -29,6 +29,10 @@ html {
   background-color: var(--bg-primary);
   font-family: var(--font-sans);
   font-synthesis: none;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 html[data-theme='light'] {
@@ -39,12 +43,63 @@ body {
   font-family: var(--font-sans);
   background-color: var(--bg-primary);
   color: var(--text-primary);
+  width: 100%;
+  max-width: 100%;
   min-height: 100vh;
   line-height: 1.5;
   overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+#main-content {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+html.translated-ltr,
+html.translated-rtl,
+html.translated-ltr body,
+html.translated-rtl body {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+  overflow-x: clip !important;
+}
+
+html.translated-ltr font,
+html.translated-rtl font {
+  max-width: 100%;
+}
+
+.about-bio-word {
+  white-space: nowrap;
+}
+
+html.translated-ltr .about-bio-word,
+html.translated-rtl .about-bio-word,
+.about-bio-word:has(font),
+.about-bio-word font,
+html.translated-ltr .st-word,
+html.translated-rtl .st-word,
+.st-word:has(font),
+.st-word font {
+  white-space: normal !important;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.hero-marquee-row .st-word,
+.hero-marquee-row .st-word:has(font),
+.hero-marquee-row .st-word font {
+  white-space: nowrap !important;
+  max-width: none;
+  word-break: normal;
 }
 
 html[data-glitch-transition='heavy'] #main-content,
@@ -4168,11 +4223,15 @@ button, input, textarea {
   position: absolute;
   width: 1px;
   height: 1px;
+  max-width: 1px;
+  max-height: 1px;
   padding: 0;
   margin: -1px;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
   white-space: nowrap;
+  pointer-events: none;
   border: 0;
 }
 

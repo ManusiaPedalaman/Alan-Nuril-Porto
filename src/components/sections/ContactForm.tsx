@@ -124,6 +124,8 @@ export function ContactForm() {
       data-frame-active={isActive ? 'true' : 'false'}
       style={{
         position: 'relative',
+        width: '100%',
+        maxWidth: '100%',
         paddingTop: '6.5rem',
         paddingBottom: '7.5rem',
         overflow: 'hidden',

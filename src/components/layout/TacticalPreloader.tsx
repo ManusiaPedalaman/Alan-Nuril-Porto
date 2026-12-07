@@ -1167,7 +1167,7 @@ export function TacticalPreloader() {
               </svg>
             </div>
 
-            <div className={styles.percentReadout} aria-live="polite">
+            <div className={styles.percentReadout} aria-live="polite" translate="no">
               {clampedPct}%
             </div>
           </div>

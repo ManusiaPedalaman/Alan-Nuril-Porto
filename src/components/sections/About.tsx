@@ -399,6 +399,9 @@ export function About() {
       data-frame-active={isSectionActive ? 'true' : 'false'}
       style={{
         position: 'relative',
+        width: '100%',
+        maxWidth: '100%',
+        overflowX: 'clip',
       }}
     >
       {/* Tall Scroll-Scrubbed Sticky Viewport Stage (Matching Video 2) */}
@@ -414,6 +417,9 @@ export function About() {
             position: 'sticky',
             top: 0,
             height: '100vh',
+            width: '100%',
+            maxWidth: '100%',
+            overflowX: 'clip',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -424,8 +430,11 @@ export function About() {
             ref={paraWrapRef}
             style={{
               position: 'relative',
+              width: '100%',
+              minWidth: 0,
               maxWidth: '850px',
               margin: '0 auto',
+              overflowWrap: 'break-word',
             }}
           >
             <p
@@ -437,6 +446,9 @@ export function About() {
                 lineHeight: 1.46,
                 letterSpacing: '0.01em',
                 textAlign: 'center',
+                width: '100%',
+                maxWidth: '100%',
+                overflowWrap: 'break-word',
                 margin: 0,
                 color: isLight ? '#09090B' : '#FFFFFF',
                 transition: 'color 0.25s ease',
@@ -444,7 +456,7 @@ export function About() {
             >
               {bioTokens.words.map((wObj, wIdx) => (
                 <React.Fragment key={`${language}-${wObj.word}-${wIdx}`}>
-                  <span style={{ whiteSpace: 'nowrap' }}>
+                  <span className="about-bio-word">
                     {wObj.chars.map(({ ch, index }) => (
                       <span
                         key={`${language}-${index}`}

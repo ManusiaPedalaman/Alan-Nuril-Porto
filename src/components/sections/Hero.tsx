@@ -284,6 +284,8 @@ export function Hero() {
       data-frame-active={isActive ? 'true' : 'false'}
       style={{
         position: 'relative',
+        width: '100%',
+        maxWidth: '100%',
         minHeight: '100vh',
         display: 'flex',
         flexDirection: 'column',
@@ -337,6 +339,7 @@ export function Hero() {
             />
           </span>
           <span
+            translate="no"
             style={{
               fontFamily: 'var(--font-sans)',
               fontWeight: 300,
@@ -399,8 +402,10 @@ export function Hero() {
             onFocus={() => setScrollHovered(true)}
             onBlur={() => setScrollHovered(false)}
             style={{
-              width: isScrollExpanded ? '108px' : '42px',
+              width: isScrollExpanded ? 'auto' : '42px',
+              minWidth: isScrollExpanded ? '108px' : '42px',
               height: '42px',
+              padding: isScrollExpanded ? '0 14px' : '0',
               borderRadius: '9999px',
               border: isLight
                 ? isScrollExpanded
@@ -439,7 +444,7 @@ export function Hero() {
                 lineHeight: 1,
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
-                maxWidth: isScrollExpanded ? '56px' : '0px',
+                maxWidth: isScrollExpanded ? '120px' : '0px',
                 opacity: isScrollExpanded ? 1 : 0,
                 marginRight: isScrollExpanded ? '0.45rem' : '0rem',
                 transform: isScrollExpanded ? 'translateX(0)' : 'translateX(-6px)',

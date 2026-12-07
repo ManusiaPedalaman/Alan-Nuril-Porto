@@ -201,6 +201,9 @@ export function Projects() {
       data-frame-active={isActive ? 'true' : 'false'}
       style={{
         position: 'relative',
+        width: '100%',
+        maxWidth: '100%',
+        overflowX: 'clip',
         paddingTop: '3.5rem',
         paddingBottom: '6rem',
       }}

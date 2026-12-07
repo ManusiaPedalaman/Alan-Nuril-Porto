@@ -7,8 +7,29 @@ import { BrandMark } from '@/components/ui/BrandMark';
 import { useLanguage } from '@/context/LanguageContext';
 import { useViewportActive } from '@/hooks/useViewportActive';
 
-const VIEW_COUNT_STORAGE_KEY = 'andm_view_counted_at';
-const VIEW_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+const VISITOR_ID_STORAGE_KEY = 'andm_visitor_id';
+const COUNTED_CYCLE_STORAGE_KEY = 'andm_view_counted_cycle';
+const LEGACY_VIEW_COUNT_STORAGE_KEY = 'andm_view_counted_at';
+
+function getOrCreateVisitorId(): string {
+  let fallbackId = '';
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    fallbackId = crypto.randomUUID();
+  } else {
+    fallbackId = `v_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
+  }
+
+  try {
+    const existing = localStorage.getItem(VISITOR_ID_STORAGE_KEY)?.trim();
+    if (existing && /^[a-zA-Z0-9_-]{12,128}$/.test(existing)) {
+      return existing;
+    }
+    localStorage.setItem(VISITOR_ID_STORAGE_KEY, fallbackId);
+  } catch {
+    // localStorage unavailable (e.g., strict private mode); use ephemeral ID
+  }
+  return fallbackId;
+}
 
 function formatCompactUnit(value: number, suffix: string, language: 'en' | 'id'): string {
   const rounded = value >= 100 ? Math.round(value).toString() : value.toFixed(1).replace(/\.0$/, '');
@@ -35,7 +56,7 @@ export function Footer({ showLanyard = true }: { showLanyard?: boolean }) {
   const [viewersCount, setViewersCount] = useState<number>(1);
   const [currentYear, setCurrentYear] = useState<number>(() => new Date().getFullYear());
 
-  // Persistent Total Views Tracking (1 count per browser per 24h) & Cross-Tab Sync
+  // Persistent Cycle-Based Total Views Tracking (1 per device until 1,000-view cycle reset)
   useEffect(() => {
     let isMounted = true;
 
@@ -53,40 +74,85 @@ export function Footer({ showLanyard = true }: { showLanyard?: boolean }) {
       // ignore
     }
 
-    const recordOrFetchViews = async () => {
-      let shouldIncrement = true;
+    const applyViewerPayload = (viewers: number) => {
+      if (isMounted) {
+        setViewersCount(viewers);
+      }
       try {
-        const lastCountedRaw = localStorage.getItem(VIEW_COUNT_STORAGE_KEY);
-        const lastCountedAt = lastCountedRaw ? Number(lastCountedRaw) : 0;
-        if (Number.isFinite(lastCountedAt) && Date.now() - lastCountedAt < VIEW_COOLDOWN_MS) {
-          shouldIncrement = false;
+        bc?.postMessage({ type: 'count', viewers });
+      } catch {
+        // ignore
+      }
+    };
+
+    const postView = async (visitorId: string) => {
+      const res = await fetch('/api/viewers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ visitorId }),
+        cache: 'no-store',
+      });
+      if (!res.ok) return;
+
+      const data = (await res.json()) as { viewers?: unknown; cycle?: unknown };
+      if (typeof data.viewers === 'number' && data.viewers >= 1) {
+        if (typeof data.cycle === 'number' && data.cycle >= 1) {
+          try {
+            localStorage.setItem(COUNTED_CYCLE_STORAGE_KEY, String(data.cycle));
+          } catch {
+            // ignore storage write errors
+          }
+        }
+        applyViewerPayload(data.viewers);
+      }
+    };
+
+    const recordOrFetchViews = async () => {
+      const visitorId = getOrCreateVisitorId();
+      let countedCycle: number | null = null;
+
+      try {
+        localStorage.removeItem(LEGACY_VIEW_COUNT_STORAGE_KEY);
+        const rawCycle = localStorage.getItem(COUNTED_CYCLE_STORAGE_KEY);
+        const parsed = rawCycle ? Number(rawCycle) : NaN;
+        if (Number.isInteger(parsed) && parsed >= 1) {
+          countedCycle = parsed;
         }
       } catch {
-        // localStorage unavailable (e.g., strict private mode); allow GET/POST cleanly
+        // localStorage unavailable (e.g., strict private mode); allow POST cleanly
       }
 
       try {
+        if (countedCycle === null) {
+          await postView(visitorId);
+          return;
+        }
+
         const res = await fetch('/api/viewers', {
-          method: shouldIncrement ? 'POST' : 'GET',
+          method: 'GET',
           cache: 'no-store',
         });
-        if (res.ok) {
-          const data = await res.json();
-          if (typeof data.viewers === 'number' && data.viewers >= 1 && isMounted) {
-            setViewersCount(data.viewers);
-            if (shouldIncrement) {
-              try {
-                localStorage.setItem(VIEW_COUNT_STORAGE_KEY, String(Date.now()));
-              } catch {
-                // ignore storage write errors
-              }
-            }
-            try {
-              bc?.postMessage({ type: 'count', viewers: data.viewers });
-            } catch {
-              // ignore
-            }
+        if (!res.ok) return;
+
+        const data = (await res.json()) as { viewers?: unknown; cycle?: unknown };
+        const serverCycle =
+          typeof data.cycle === 'number' && Number.isInteger(data.cycle) && data.cycle >= 1
+            ? data.cycle
+            : null;
+
+        // Server hit 1,000 views and rotated to a new cycle: erase old trace & count fresh
+        if (serverCycle !== null && serverCycle !== countedCycle) {
+          try {
+            localStorage.removeItem(COUNTED_CYCLE_STORAGE_KEY);
+          } catch {
+            // ignore storage write errors
           }
+          await postView(visitorId);
+          return;
+        }
+
+        if (typeof data.viewers === 'number' && data.viewers >= 1) {
+          applyViewerPayload(data.viewers);
         }
       } catch {
         // Keep fallback 1 on offline/network failure
@@ -122,6 +188,9 @@ export function Footer({ showLanyard = true }: { showLanyard?: boolean }) {
       style={{
         background: 'var(--bg-primary)',
         position: 'relative',
+        width: '100%',
+        maxWidth: '100%',
+        overflowX: 'clip',
         transition: 'background-color 0.25s ease',
       }}
     >
