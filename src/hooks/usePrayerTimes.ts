@@ -45,16 +45,19 @@ const DEFAULT_ADZAN_AUDIO_DURATION_SEC = 180;
 const ADZAN_AUDIO_DURATIONS_SEC: Record<string, number> = {
   '/audio/adzan/subuh-1.mp3': 182,
   '/audio/adzan/subuh-2.mp3': 558,
+  '/audio/adzan/subuh-3.mp3': 414,
+  '/audio/adzan/subuh-4.mp3': 510,
+  '/audio/adzan/subuh-5.mp3': 472,
   '/audio/adzan/adzan-1.mp3': 269,
   '/audio/adzan/adzan-2.mp3': 406,
   '/audio/adzan/adzan-3.mp3': 369,
   '/audio/adzan/adzan-4.mp3': 421,
   '/audio/adzan/adzan-5.mp3': 434,
-  '/audio/adzan/adzan-6.mp3': 414,
+  '/audio/adzan/adzan-6.mp3': 209,
   '/audio/adzan/adzan-7.mp3': 346,
   '/audio/adzan/adzan-8.mp3': 508,
-  '/audio/adzan/adzan-9.mp3': 510,
-  '/audio/adzan/adzan-10.mp3': 472,
+  '/audio/adzan/adzan-9.mp3': 293,
+  '/audio/adzan/adzan-10.mp3': 478,
   '/audio/adzan/adzan-11.mp3': 295,
   '/audio/adzan/adzan-12.mp3': 211,
   '/audio/adzan/adzan-13.mp3': 159,
@@ -94,6 +97,9 @@ const WAJIB_ORDER: WajibPrayerKey[] = ['subuh', 'dzuhur', 'ashar', 'maghrib', 'i
 export const SUBUH_AUDIO_POOL = [
   '/audio/adzan/subuh-1.mp3',
   '/audio/adzan/subuh-2.mp3',
+  '/audio/adzan/subuh-3.mp3',
+  '/audio/adzan/subuh-4.mp3',
+  '/audio/adzan/subuh-5.mp3',
 ] as const;
 
 export const REGULAR_AUDIO_POOL = [
@@ -133,8 +139,8 @@ function getUtcDayNumber(dateKey: string): number {
 
 /**
  * Picks daily Adzan audio deterministically:
- * - Subuh alternates daily between subuh-1.mp3 and subuh-2.mp3 (never swaps with other rooms).
- * - Dzuhur, Ashar, Maghrib, Isya rotate across 13 tracks shifting forward by 1 slot each day.
+ * - Subuh rotates daily across subuh-1.mp3 through subuh-5.mp3 (never swaps with other rooms).
+ * - Dzuhur, Ashar, Maghrib, Isya rotate across REGULAR_AUDIO_POOL shifting forward by 1 slot each day.
  */
 export function getAdzanAudioForDate(key: WajibPrayerKey, dateKey: string): string {
   const dayNum = getUtcDayNumber(dateKey);
