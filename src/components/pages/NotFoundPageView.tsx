@@ -1,10 +1,9 @@
-'use client';
-
-import Link from 'next/link';
+import React from 'react';
+import Link from '@/components/ui/AppLink';
 import { SplitText } from '@/components/ui/SplitText';
 import { useLanguage } from '@/context/LanguageContext';
 
-export default function NotFound() {
+export function NotFoundPageView() {
   const { language } = useLanguage();
   const isId = language === 'id';
 

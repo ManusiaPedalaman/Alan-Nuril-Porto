@@ -1,13 +1,14 @@
-import { NextResponse } from 'next/server';
+import type { APIRoute } from 'astro';
 
-export const dynamic = 'force-dynamic';
+export const prerender = false;
 
-export async function GET() {
-  return NextResponse.json(
+export const GET: APIRoute = async () => {
+  return Response.json(
     {
       status: 'ok',
       timestamp: new Date().toISOString(),
       service: 'portfolio-api',
+      framework: 'astro',
     },
     {
       status: 200,
@@ -16,4 +17,4 @@ export async function GET() {
       },
     }
   );
-}
+};

@@ -1,0 +1,122 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/globals.css';
+import { siteConfig } from '@/config/site';
+import { ASSET_CDN_BASE, assetUrl } from '@/lib/assets';
+import { Navbar } from '@/components/layout/Navbar';
+import { DisableContextMenu } from '@/components/layout/DisableContextMenu';
+import { RefreshToHomeRedirect } from '@/components/layout/RefreshToHomeRedirect';
+import { TacticalPreloader } from '@/components/layout/TacticalPreloader';
+import { RouteTransitionLoader } from '@/components/layout/RouteTransitionLoader';
+import { AmbientStarfield } from '@/components/webgl/AmbientStarfield';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  noIndex?: boolean;
+}
+
+const { title, description = siteConfig.description, noIndex = false } = Astro.props;
+const fullTitle = title ? `${title} | ${siteConfig.name}` : siteConfig.title;
+const canonicalUrl = new URL(Astro.url.pathname, siteConfig.url).toString();
+const faviconHref = assetUrl('/brand/favicon.svg?v=3');
+const ragickRegularHref = assetUrl('/fonts/Ragick-Regular.ttf?v=2');
+const ragickLightHref = assetUrl('/fonts/Ragick-Light.ttf?v=2');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+    <meta name="theme-color" content="#000000" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta
+      name="keywords"
+      content="Creative Developer, Awwwards Portfolio, Typographic Brutalism, Ragick Typography, WebGL Portfolio, Full-Stack Developer, Astro Portfolio, ANDM"
+    />
+    <meta name="author" content={siteConfig.name} />
+    <meta
+      name="robots"
+      content={noIndex ? 'noindex, nofollow, noarchive, noimageindex' : 'index, follow'}
+    />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <!-- Preconnect & Preload Cloudflare R2 Worker CDN Assets -->
+    <link rel="preconnect" href={ASSET_CDN_BASE} crossorigin="anonymous" />
+    <link rel="dns-prefetch" href={ASSET_CDN_BASE} />
+    <link rel="preload" href={ragickRegularHref} as="font" type="font/ttf" crossorigin="anonymous" />
+    <link rel="preload" href={ragickLightHref} as="font" type="font/ttf" crossorigin="anonymous" />
+
+    <!-- Icons -->
+    <link rel="icon" href={faviconHref} type="image/svg+xml" />
+    <link rel="shortcut icon" href={faviconHref} />
+    <link rel="apple-touch-icon" href={faviconHref} />
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content={siteConfig.name} />
+    <meta property="og:image" content={siteConfig.ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:creator" content="@andm" />
+
+    <ClientRouter />
+
+    <!-- Preserve user theme & language before paint and across Astro View Transitions -->
+    <script is:inline>
+      (function () {
+        function applyThemeAndLang(doc) {
+          var target = doc || document;
+          try {
+            var savedTheme = localStorage.getItem('andm_theme');
+            if (savedTheme === 'light' || savedTheme === 'dark') {
+              target.documentElement.setAttribute('data-theme', savedTheme);
+              target.documentElement.style.colorScheme = savedTheme;
+            }
+            var savedLang = localStorage.getItem('andm_language');
+            if (savedLang === 'en' || savedLang === 'id') {
+              target.documentElement.lang = savedLang;
+            }
+          } catch (e) {}
+        }
+        applyThemeAndLang(document);
+        document.addEventListener('astro:before-swap', function (ev) {
+          if (ev && ev.newDocument) {
+            applyThemeAndLang(ev.newDocument);
+            var liveTheme = document.documentElement.dataset.theme;
+            if (liveTheme === 'light') {
+              ev.newDocument.documentElement.dataset.theme = 'light';
+              ev.newDocument.documentElement.style.colorScheme = 'light';
+            } else {
+              delete ev.newDocument.documentElement.dataset.theme;
+              ev.newDocument.documentElement.style.colorScheme = 'dark';
+            }
+            var preActive = document.documentElement.dataset.preloaderActive;
+            var preBusy = document.documentElement.dataset.preloaderBusy;
+            var perfTier = document.documentElement.dataset.perfTier;
+            if (preActive) ev.newDocument.documentElement.dataset.preloaderActive = preActive;
+            if (preBusy) ev.newDocument.documentElement.dataset.preloaderBusy = preBusy;
+            if (perfTier) ev.newDocument.documentElement.dataset.perfTier = perfTier;
+          }
+        });
+      })();
+    </script>
+  </head>
+  <body>
+    <DisableContextMenu client:idle transition:persist="disable-ctx" />
+    <RefreshToHomeRedirect client:load transition:persist="refresh-home" />
+    <TacticalPreloader client:load transition:persist="tactical-preloader" />
+    <RouteTransitionLoader client:load transition:persist="route-loader" />
+    <div class="grain-overlay" aria-hidden="true" transition:persist="grain"></div>
+    <AmbientStarfield client:idle transition:persist="starfield" />
+    <Navbar client:load transition:persist="navbar" />
+    <slot />
+  </body>
+</html>

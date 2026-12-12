@@ -1,23 +1,30 @@
 {
   "name": "porto-andm",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Personal creative developer portfolio of Alan Nuril D.M (ANDM) — blending minimalist editorial design, interactive WebGL 3D visuals, kinetic typography, and defense-in-depth security with Next.js & TypeScript.",
+  "type": "module",
+  "description": "Personal creative developer portfolio of Alan Nuril D.M (ANDM) — built with Astro Islands, React, TypeScript, Cloudflare R2 CDN, interactive WebGL 3D visuals, and defense-in-depth security.",
+  "engines": {
+    "node": ">=22.23.4"
+  },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
   },
   "dependencies": {
-    "next": "^14.2.35",
+    "@astrojs/react": "^7.1.10",
+    "@astrojs/vercel": "^12.0.1",
+    "astro": "^7.5.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "@types/node": "^20.14.0",
+    "@astrojs/check": "^0.9.6",
+    "@types/node": "^22.0.0",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
-    "typescript": "^5.4.5"
+    "typescript": "^5.8.3"
   }
 }

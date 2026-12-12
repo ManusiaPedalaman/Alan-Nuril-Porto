@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 
 const SESSION_KEY = 'andm_spa_session';
 let hasCheckedInitialLoad = false;
@@ -11,8 +10,6 @@ let hasCheckedInitialLoad = false;
  * silently behind TacticalPreloader without triggering a double full-page reload.
  */
 export function RefreshToHomeRedirect() {
-  const router = useRouter();
-
   useEffect(() => {
     if (hasCheckedInitialLoad) return;
     hasCheckedInitialLoad = true;
@@ -44,10 +41,14 @@ export function RefreshToHomeRedirect() {
     }
 
     if (window.location.pathname !== '/' || window.location.hash !== '') {
-      router.replace('/');
+      import('astro:transitions/client')
+        .then(({ navigate }) => navigate('/', { history: 'replace' }))
+        .catch(() => {
+          window.location.replace('/');
+        });
     }
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-  }, [router]);
+  }, []);
 
   return null;
 }

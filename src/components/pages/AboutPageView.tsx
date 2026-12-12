@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import Link from 'next/link';
+import Link from '@/components/ui/AppLink';
 import { siteConfig } from '@/config/site';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { GlitchIcon } from '@/components/ui/GlitchIcon';

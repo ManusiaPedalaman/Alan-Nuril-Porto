@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
-import {
+import type {
   NextPrayerInfo,
   PrayerKey,
   PrayerScheduleData,
 } from '@/hooks/usePrayerTimes';
-import { Translations, useLanguage } from '@/context/LanguageContext';
+import { type Translations, useLanguage } from '@/context/LanguageContext';
 
 interface PrayerTimesCardProps {
   schedule: PrayerScheduleData | null;

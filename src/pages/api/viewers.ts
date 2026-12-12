@@ -1,7 +1,8 @@
-import { createHash } from 'crypto';
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
+import { createHash } from 'node:crypto';
+import type { APIRoute } from 'astro';
 import { checkRateLimit, getClientIp } from '@/lib/security/rate-limiter';
+
+export const prerender = false;
 
 const COUNT_KEY = 'andm:{views}:count';
 const CYCLE_KEY = 'andm:{views}:cycle';
@@ -202,10 +203,7 @@ function recordFallbackView(visitorHash: string): {
   return { viewers: count, cycle, resetOccurred: false };
 }
 
-async function extractVisitorIdentifier(
-  req: NextRequest,
-  clientIp: string
-): Promise<string> {
+async function extractVisitorIdentifier(req: Request, clientIp: string): Promise<string> {
   try {
     const body = (await req.json()) as { visitorId?: unknown } | null;
     const candidate = typeof body?.visitorId === 'string' ? body.visitorId.trim() : '';
@@ -218,11 +216,11 @@ async function extractVisitorIdentifier(
   return `ip:${clientIp}`;
 }
 
-export async function GET(req: NextRequest) {
-  const clientIp = getClientIp(req.headers);
+export const GET: APIRoute = async ({ request }) => {
+  const clientIp = getClientIp(request.headers);
   const rl = checkRateLimit(`viewers_get_${clientIp}`, 90, 60);
   if (!rl.success) {
-    return NextResponse.json(
+    return Response.json(
       { error: 'Too many requests' },
       { status: 429, headers: { ...NO_STORE_HEADERS, 'Retry-After': rl.reset.toString() } }
     );
@@ -230,7 +228,7 @@ export async function GET(req: NextRequest) {
 
   const config = getUpstashConfig();
   if (!config) {
-    return NextResponse.json(
+    return Response.json(
       { ...getFallbackState(), maxViews: MAX_VIEWS_PER_CYCLE },
       { headers: NO_STORE_HEADERS }
     );
@@ -238,35 +236,35 @@ export async function GET(req: NextRequest) {
 
   try {
     const state = await readUpstashState(config.url, config.token);
-    return NextResponse.json(
+    return Response.json(
       { ...state, maxViews: MAX_VIEWS_PER_CYCLE },
       { headers: NO_STORE_HEADERS }
     );
   } catch {
-    return NextResponse.json(
+    return Response.json(
       { ...getFallbackState(), maxViews: MAX_VIEWS_PER_CYCLE },
       { headers: NO_STORE_HEADERS }
     );
   }
-}
+};
 
-export async function POST(req: NextRequest) {
-  const clientIp = getClientIp(req.headers);
+export const POST: APIRoute = async ({ request }) => {
+  const clientIp = getClientIp(request.headers);
   const rl = checkRateLimit(`viewers_post_${clientIp}`, 30, 60);
   if (!rl.success) {
-    return NextResponse.json(
+    return Response.json(
       { error: 'Too many requests' },
       { status: 429, headers: { ...NO_STORE_HEADERS, 'Retry-After': rl.reset.toString() } }
     );
   }
 
   const config = getUpstashConfig();
-  const rawIdentifier = await extractVisitorIdentifier(req, clientIp);
+  const rawIdentifier = await extractVisitorIdentifier(request, clientIp);
   const visitorHash = hashVisitorIdentifier(rawIdentifier, config?.token ?? '');
 
   if (!config) {
     const { viewers, cycle } = recordFallbackView(visitorHash);
-    return NextResponse.json(
+    return Response.json(
       { viewers, cycle, maxViews: MAX_VIEWS_PER_CYCLE },
       { headers: NO_STORE_HEADERS }
     );
@@ -287,22 +285,22 @@ export async function POST(req: NextRequest) {
     if (Array.isArray(result) && result.length >= 2) {
       const viewers = normalizePositiveInt(result[0], 1);
       const cycle = normalizePositiveInt(result[1], 1);
-      return NextResponse.json(
+      return Response.json(
         { viewers, cycle, maxViews: MAX_VIEWS_PER_CYCLE },
         { headers: NO_STORE_HEADERS }
       );
     }
 
     const fallbackState = await readUpstashState(config.url, config.token);
-    return NextResponse.json(
+    return Response.json(
       { ...fallbackState, maxViews: MAX_VIEWS_PER_CYCLE },
       { headers: NO_STORE_HEADERS }
     );
   } catch {
     const { viewers, cycle } = recordFallbackView(visitorHash);
-    return NextResponse.json(
+    return Response.json(
       { viewers, cycle, maxViews: MAX_VIEWS_PER_CYCLE },
       { headers: NO_STORE_HEADERS }
     );
   }
-}
+};

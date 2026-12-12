@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { useAppPathname as usePathname } from '@/hooks/useAppPathname';
 import styles from './RouteTransitionLoader.module.css';
 
 interface TransitionStage {

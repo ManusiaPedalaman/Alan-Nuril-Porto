@@ -1,7 +1,7 @@
 import React from 'react';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
-import { SkillCategory } from '@/types/portfolio';
+import type { SkillCategory } from '@/types/portfolio';
 
 export function Skills() {
   const skillCategories: SkillCategory[] = [

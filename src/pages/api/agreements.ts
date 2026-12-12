@@ -1,9 +1,8 @@
-import { createHash, randomBytes } from 'crypto';
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
+import { createHash, randomBytes } from 'node:crypto';
+import type { APIRoute } from 'astro';
 import { checkRateLimit, getClientIp } from '@/lib/security/rate-limiter';
 
-export const dynamic = 'force-dynamic';
+export const prerender = false;
 
 const REQUIRED_CLAUSES = [
   'dp_50',
@@ -133,12 +132,12 @@ function storeFallbackRecord(record: AgreementRecord): void {
   store.set(record.docId, record);
 }
 
-export async function POST(request: NextRequest) {
+export const POST: APIRoute = async ({ request }) => {
   const clientIp = getClientIp(request.headers);
   const rl = checkRateLimit(`agreement_post_${clientIp}`, 5, 300);
 
   if (!rl.success) {
-    return NextResponse.json(
+    return Response.json(
       {
         success: false,
         error: `Too many requests. Retry in ${rl.reset}s.`,
@@ -155,7 +154,7 @@ export async function POST(request: NextRequest) {
 
   const contentLength = parseInt(request.headers.get('content-length') || '0', 10);
   if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
-    return NextResponse.json(
+    return Response.json(
       { success: false, error: 'Payload exceeds maximum allowed size.' },
       { status: 413, headers: NO_STORE_HEADERS }
     );
@@ -165,14 +164,14 @@ export async function POST(request: NextRequest) {
   try {
     rawBody = await request.text();
   } catch {
-    return NextResponse.json(
+    return Response.json(
       { success: false, error: 'Failed to read request body.' },
       { status: 400, headers: NO_STORE_HEADERS }
     );
   }
 
   if (Buffer.byteLength(rawBody, 'utf8') > MAX_BODY_BYTES) {
-    return NextResponse.json(
+    return Response.json(
       { success: false, error: 'Payload exceeds maximum allowed size.' },
       { status: 413, headers: NO_STORE_HEADERS }
     );
@@ -182,14 +181,14 @@ export async function POST(request: NextRequest) {
   try {
     body = JSON.parse(rawBody);
   } catch {
-    return NextResponse.json(
+    return Response.json(
       { success: false, error: 'Invalid JSON payload.' },
       { status: 400, headers: NO_STORE_HEADERS }
     );
   }
 
   if (!body || typeof body !== 'object') {
-    return NextResponse.json(
+    return Response.json(
       { success: false, error: 'Invalid request body.' },
       { status: 400, headers: NO_STORE_HEADERS }
     );
@@ -199,9 +198,8 @@ export async function POST(request: NextRequest) {
   const language: 'id' | 'en' = payload.language === 'en' ? 'en' : 'id';
   const isId = language === 'id';
 
-  // Honeypot trap
   if (typeof payload.website === 'string' && payload.website.trim().length > 0) {
-    return NextResponse.json(
+    return Response.json(
       { success: false, error: 'Invalid submission.' },
       { status: 400, headers: NO_STORE_HEADERS }
     );
@@ -276,7 +274,7 @@ export async function POST(request: NextRequest) {
   }
 
   if (errors.length > 0) {
-    return NextResponse.json(
+    return Response.json(
       {
         success: false,
         error: errors[0],
@@ -363,7 +361,7 @@ export async function POST(request: NextRequest) {
       persisted = 'redis';
     } catch (err) {
       console.error('[agreements] Upstash persistence failed:', err);
-      return NextResponse.json(
+      return Response.json(
         {
           success: false,
           error: isId
@@ -377,7 +375,7 @@ export async function POST(request: NextRequest) {
     storeFallbackRecord(record);
   }
 
-  return NextResponse.json(
+  return Response.json(
     {
       success: true,
       docId,
@@ -388,4 +386,4 @@ export async function POST(request: NextRequest) {
     },
     { status: 201, headers: NO_STORE_HEADERS }
   );
-}
+};

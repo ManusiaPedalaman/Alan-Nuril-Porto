@@ -1,0 +1,8 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { NotFoundPageView } from '@/components/pages/NotFoundPageView';
+---
+
+<BaseLayout title="404 - Page Not Found" noIndex={true}>
+  <NotFoundPageView client:load />
+</BaseLayout>

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/AppLink';
 import { siteConfig } from '@/config/site';
 import { AuroraHeroCanvas } from '@/components/webgl/AuroraHeroCanvas';
 import { SplitText } from '@/components/ui/SplitText';
@@ -604,7 +604,7 @@ export function ServicesPageView() {
   const [activeKerjasamaTab, setActiveKerjasamaTab] = useState<KerjasamaSubTab>('medsos');
   const [selectedMedsosPlan, setSelectedMedsosPlan] = useState<MedsosPlanId>('1y');
   const [isLocalhostEnv, setIsLocalhostEnv] = useState(
-    () => process.env.NODE_ENV === 'development'
+    () => Boolean(typeof import.meta !== 'undefined' && import.meta.env?.DEV)
   );
 
   useEffect(() => {

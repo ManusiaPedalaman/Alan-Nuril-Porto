@@ -1,0 +1,12 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { ClientAgreementPageView } from '@/components/pages/ClientAgreementPageView';
+---
+
+<BaseLayout
+  title="Perjanjian Kerja Sama Klien"
+  description="Dokumen perjanjian kerja sama pengembangan website dan aplikasi web — ANDM Studio."
+  noIndex={true}
+>
+  <ClientAgreementPageView client:load />
+</BaseLayout>

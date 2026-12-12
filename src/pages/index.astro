@@ -1,0 +1,27 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { Hero } from '@/components/sections/Hero';
+import { About } from '@/components/sections/About';
+import { Projects } from '@/components/sections/Projects';
+import { QuoteSection } from '@/components/sections/QuoteSection';
+import { ContactForm } from '@/components/sections/ContactForm';
+import { Footer } from '@/components/layout/Footer';
+---
+
+<BaseLayout>
+  <main
+    id="main-content"
+    style="position: relative; z-index: 1; width: 100%; max-width: 100%; overflow-x: clip;"
+  >
+    <Hero client:load />
+    <About client:visible={{ rootMargin: '250px' }} />
+    <Projects client:visible={{ rootMargin: '250px' }} />
+    <QuoteSection client:visible={{ rootMargin: '200px' }} />
+    <ContactForm client:visible={{ rootMargin: '200px' }} />
+  </main>
+  <div
+    style="position: relative; z-index: 1; width: 100%; max-width: 100%; overflow-x: clip;"
+  >
+    <Footer client:visible={{ rootMargin: '300px' }} />
+  </div>
+</BaseLayout>

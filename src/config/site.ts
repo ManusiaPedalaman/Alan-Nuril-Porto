@@ -1,12 +1,17 @@
-import { SiteConfig } from '@/types/portfolio';
+import type { SiteConfig } from '@/types/portfolio';
 import { assetUrl } from '@/lib/assets';
+
+const appUrl =
+  (typeof import.meta !== 'undefined' &&
+    (import.meta.env?.PUBLIC_APP_URL || import.meta.env?.NEXT_PUBLIC_APP_URL)) ||
+  'https://andm-portfolio.example.com';
 
 export const siteConfig: SiteConfig = {
   name: 'Alan Nuril D.M',
   title: 'Alan Nuril D.M | Web Dev & Designer Dreamer',
   description:
     'Minimalist Creative Developer Portfolio of ANDM — blending Typographic Brutalism, Interactive WebGL Shaders, Modern Web Engineering, and Enterprise-grade Security.',
-  url: process.env.NEXT_PUBLIC_APP_URL || 'https://andm-portfolio.example.com',
+  url: String(appUrl).replace(/\/+$/, ''),
   ogImage: assetUrl('/brand/logoxnama-singkat1.svg'),
   links: {
     github: 'https://github.com/ManusiaPedalaman',

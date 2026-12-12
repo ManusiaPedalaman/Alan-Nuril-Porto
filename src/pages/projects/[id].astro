@@ -1,0 +1,26 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { ALL_PROJECTS, type ProjectItem } from '@/data/projectsData';
+import { ProjectDetailPageView } from '@/components/pages/ProjectDetailPageView';
+import { Footer } from '@/components/layout/Footer';
+
+export function getStaticPaths() {
+  return ALL_PROJECTS.map((project) => ({
+    params: { id: project.id },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: ProjectItem;
+}
+
+const { project } = Astro.props;
+---
+
+<BaseLayout title={project.title} description={project.description}>
+  <ProjectDetailPageView project={project} client:load />
+  <div style="position: relative; z-index: 1;">
+    <Footer showLanyard={false} client:idle />
+  </div>
+</BaseLayout>

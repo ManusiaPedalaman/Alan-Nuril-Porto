@@ -38,6 +38,7 @@
   --btn-primary-fg: #000000;
 
   /* Typography - Unified Custom Ragick Branding Typeface */
+  --font-ragick: 'Ragick';
   --font-display: var(--font-ragick), 'Ragick', sans-serif;
   --font-grotesk: var(--font-ragick), 'Ragick', sans-serif;
   --font-sans: var(--font-ragick), 'Ragick', sans-serif;

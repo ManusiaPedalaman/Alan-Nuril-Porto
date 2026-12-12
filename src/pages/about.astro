@@ -1,0 +1,15 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { AboutPageView } from '@/components/pages/AboutPageView';
+import { Footer } from '@/components/layout/Footer';
+---
+
+<BaseLayout
+  title="About"
+  description="Learn more about Alan Nuril D.M — Web Developer, Graphic Designer, and Creative Technologist based in Surabaya Barat, Indonesia."
+>
+  <AboutPageView client:load />
+  <div style="position: relative; z-index: 1;">
+    <Footer showLanyard={false} client:idle />
+  </div>
+</BaseLayout>

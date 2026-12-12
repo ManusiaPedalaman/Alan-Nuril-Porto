@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 export type Language = 'en' | 'id';
 
@@ -448,46 +448,91 @@ interface LanguageContextType {
   t: (key: keyof Translations) => string;
 }
 
-const LanguageContext = createContext<LanguageContextType>({
-  language: 'en',
-  setLanguage: () => { },
-  t: (key) => DICTIONARY.en[key] || '',
-});
+// Shared reactive store so independent Astro React islands stay 100% synced
+// when the user toggles EN / ID from the persistent Navbar.
+let currentGlobalLanguage: Language = 'en';
+const languageListeners = new Set<() => void>();
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  // Always default to English on initial website load
-  const [language, setLanguageState] = useState<Language>('en');
+function readSavedLanguage(): Language {
+  if (typeof window === 'undefined') return 'en';
+  try {
+    const saved = window.localStorage.getItem('andm_language');
+    if (saved === 'en' || saved === 'id') return saved;
+  } catch {
+    // storage unavailable
+  }
+  return currentGlobalLanguage;
+}
 
-  useEffect(() => {
-    const saved = localStorage.getItem('andm_language') as Language | null;
-    if (saved === 'en' || saved === 'id') {
-      setLanguageState(saved);
-      document.documentElement.lang = saved;
-    }
-  }, []);
-
-  const setLanguage = (lang: Language) => {
-    setLanguageState(lang);
+function setGlobalLanguage(lang: Language) {
+  currentGlobalLanguage = lang;
+  if (typeof document !== 'undefined') {
     document.documentElement.lang = lang;
+  }
+  if (typeof window !== 'undefined') {
     try {
-      localStorage.setItem('andm_language', lang);
+      window.localStorage.setItem('andm_language', lang);
     } catch {
       // storage unavailable
     }
     window.dispatchEvent(new CustomEvent('andm-lang-change', { detail: { language: lang } }));
-  };
+  }
+  languageListeners.forEach((listener) => listener());
+}
+
+function useSharedLanguage(): LanguageContextType {
+  const [language, setLanguageState] = useState<Language>('en');
+
+  useEffect(() => {
+    const syncFromStore = () => {
+      const next = readSavedLanguage();
+      currentGlobalLanguage = next;
+      setLanguageState(next);
+      document.documentElement.lang = next;
+    };
+
+    syncFromStore();
+
+    const onCustomEvent = (e: Event) => {
+      const detailLang = (e as CustomEvent<{ language?: Language }>).detail?.language;
+      if (detailLang === 'en' || detailLang === 'id') {
+        currentGlobalLanguage = detailLang;
+        setLanguageState(detailLang);
+      } else {
+        syncFromStore();
+      }
+    };
+
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'andm_language') {
+        syncFromStore();
+      }
+    };
+
+    languageListeners.add(syncFromStore);
+    window.addEventListener('andm-lang-change', onCustomEvent);
+    window.addEventListener('storage', onStorage);
+    document.addEventListener('astro:page-load', syncFromStore);
+
+    return () => {
+      languageListeners.delete(syncFromStore);
+      window.removeEventListener('andm-lang-change', onCustomEvent);
+      window.removeEventListener('storage', onStorage);
+      document.removeEventListener('astro:page-load', syncFromStore);
+    };
+  }, []);
 
   const t = (key: keyof Translations): string => {
     return DICTIONARY[language]?.[key] || DICTIONARY.en[key] || '';
   };
 
-  return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
-      {children}
-    </LanguageContext.Provider>
-  );
+  return { language, setLanguage: setGlobalLanguage, t };
 }
 
-export function useLanguage() {
-  return useContext(LanguageContext);
+export function LanguageProvider({ children }: { children: React.ReactNode }) {
+  return <>{children}</>;
+}
+
+export function useLanguage(): LanguageContextType {
+  return useSharedLanguage();
 }

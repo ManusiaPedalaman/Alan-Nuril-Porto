@@ -1,11 +1,11 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/AppLink';
 import {
   ALL_PROJECTS,
   getLocalizedProject,
-  ProjectItem,
+  type ProjectItem,
   ProjectMockupArt,
 } from '@/data/projects';
 import { AuroraHeroCanvas } from '@/components/webgl/AuroraHeroCanvas';

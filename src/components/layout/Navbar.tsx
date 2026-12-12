@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import Link from '@/components/ui/AppLink';
+import { useAppPathname as usePathname } from '@/hooks/useAppPathname';
 import { siteConfig } from '@/config/site';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { GlitchIcon } from '@/components/ui/GlitchIcon';

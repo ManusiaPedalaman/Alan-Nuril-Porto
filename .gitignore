@@ -4,7 +4,9 @@
 .pnp.js
 .yarn/install-state.gz
 
-# Next.js Build Output
+# Astro & Build Output
+/.astro/
+/dist/
 /.next/
 /out/
 

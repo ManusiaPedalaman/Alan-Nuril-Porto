@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/AppLink';
 import {
   ALL_PROJECTS,
   getLocalizedProject,
-  ProjectCategory,
-  ProjectItem,
+  type ProjectCategory,
+  type ProjectItem,
   ProjectMockupArt,
 } from '@/data/projects';
 import { AuroraHeroCanvas } from '@/components/webgl/AuroraHeroCanvas';

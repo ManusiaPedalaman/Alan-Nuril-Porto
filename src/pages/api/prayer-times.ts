@@ -1,6 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
+import type { APIRoute } from 'astro';
 
-export const dynamic = 'force-dynamic';
+export const prerender = false;
 
 type PrayerTimings = {
   subuh: string;
@@ -72,7 +72,7 @@ function isPrivateOrLocalIp(ip: string): boolean {
   return false;
 }
 
-function extractPublicClientIp(req: NextRequest): string | null {
+function extractPublicClientIp(req: Request): string | null {
   const forwarded = req.headers.get('x-forwarded-for');
   if (forwarded) {
     for (const part of forwarded.split(',')) {
@@ -95,8 +95,7 @@ function stripTimeZoneNote(value: unknown, fallback: string): string {
   return match ? match[0] : fallback;
 }
 
-async function detectVisitorGeo(req: NextRequest, queryTz: string | null): Promise<GeoInfo> {
-  // 1. Check Vercel edge geo headers first (zero external round-trip in production)
+async function detectVisitorGeo(req: Request, queryTz: string | null): Promise<GeoInfo> {
   const vCityRaw = req.headers.get('x-vercel-ip-city');
   const vCountry = req.headers.get('x-vercel-ip-country');
   const vLat = req.headers.get('x-vercel-ip-latitude');
@@ -132,7 +131,6 @@ async function detectVisitorGeo(req: NextRequest, queryTz: string | null): Promi
     }
   }
 
-  // 2. Fall back to IP geolocation via ipwho.is (supports localhost -> server's public IP)
   const clientIp = extractPublicClientIp(req);
   const ipUrl = clientIp
     ? `https://ipwho.is/${encodeURIComponent(clientIp)}`
@@ -174,21 +172,21 @@ async function detectVisitorGeo(req: NextRequest, queryTz: string | null): Promi
 }
 
 function selectCalculationMethod(countryCode: string): number {
-  if (countryCode === 'ID') return 20; // Kemenag RI
-  if (countryCode === 'US' || countryCode === 'CA') return 2; // ISNA
-  if (countryCode === 'SG') return 11; // MUIS
-  if (countryCode === 'MY') return 17; // JAKIM
-  return 3; // Muslim World League
+  if (countryCode === 'ID') return 20;
+  if (countryCode === 'US' || countryCode === 'CA') return 2;
+  if (countryCode === 'SG') return 11;
+  if (countryCode === 'MY') return 17;
+  return 3;
 }
 
-export async function GET(req: NextRequest) {
-  const { searchParams } = req.nextUrl;
+export const GET: APIRoute = async ({ request, url }) => {
+  const { searchParams } = url;
   const queryTz = sanitizeTimeZone(searchParams.get('tz'));
   const dateParam = sanitizeDateParam(searchParams.get('date'));
   const [dd, mm, yyyy] = dateParam.split('-');
   const dateKey = `${yyyy}-${mm}-${dd}`;
 
-  const geo = await detectVisitorGeo(req, queryTz);
+  const geo = await detectVisitorGeo(request, queryTz);
   const method = selectCalculationMethod(geo.countryCode);
 
   const aladhanUrl =
@@ -228,7 +226,7 @@ export async function GET(req: NextRequest) {
     fallback = true;
   }
 
-  return NextResponse.json(
+  return Response.json(
     {
       city: geo.city,
       country: geo.country,
@@ -244,4 +242,4 @@ export async function GET(req: NextRequest) {
       },
     }
   );
-}
+};

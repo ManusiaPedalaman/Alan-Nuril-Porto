@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/AppLink';
 import { SplitText } from '@/components/ui/SplitText';
 import { PARTNER_LOGO_ITEMS, type PartnerLogoItem } from '@/data/partnerLogosData';
 import { useLanguage } from '@/context/LanguageContext';

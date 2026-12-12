@@ -1,0 +1,15 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { ProjectsPageView } from '@/components/pages/ProjectsPageView';
+import { Footer } from '@/components/layout/Footer';
+---
+
+<BaseLayout
+  title="Projects"
+  description="Explore selected web applications, websites, UI/UX case studies, and graphic design works crafted by Alan Nuril D.M (ANDM)."
+>
+  <ProjectsPageView client:load />
+  <div style="position: relative; z-index: 1;">
+    <Footer showLanyard={false} client:idle />
+  </div>
+</BaseLayout>
