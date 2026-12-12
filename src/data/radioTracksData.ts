@@ -1,4 +1,6 @@
 // Auto-generated 14-band 20fps spectral envelopes and subtitle cues for all 8 tactical radio tracks
+import { assetUrl } from '@/lib/assets';
+
 export const PRELOADER_EXTRA_DURATION_SEC = 2;
 export const SHORT_TRACK_POST_TAIL_SEC = 0.15;
 export const SHORT_TRACK_TRIGGER_SEC = Number(
@@ -29,7 +31,7 @@ export interface RadioTrackConfig {
 export const RADIO_TRACKS: readonly RadioTrackConfig[] = [
   {
     id: "cod4-radio-chatter",
-    src: "/audio/cod4-radio-chatter.mp3",
+    src: assetUrl("/audio/cod4-radio-chatter.mp3"),
     kind: "long",
     durationSec: 11.14,
     loadingDurationSec: 13.14,
@@ -268,7 +270,7 @@ export const RADIO_TRACKS: readonly RadioTrackConfig[] = [
   },
   {
     id: "mw2-dialog5-accessing-now",
-    src: "/audio/mw2-dialog5-accessing-now.mp3",
+    src: assetUrl("/audio/mw2-dialog5-accessing-now.mp3"),
     kind: "short",
     durationSec: 1.328,
     loadingDurationSec: 3.328,
@@ -308,7 +310,7 @@ export const RADIO_TRACKS: readonly RadioTrackConfig[] = [
   },
   {
     id: "mw2-radio-chatter",
-    src: "/audio/mw2-radio-chatter.mp3",
+    src: assetUrl("/audio/mw2-radio-chatter.mp3"),
     kind: "long",
     durationSec: 17.166,
     loadingDurationSec: 19.166,
@@ -672,7 +674,7 @@ export const RADIO_TRACKS: readonly RadioTrackConfig[] = [
   },
   {
     id: "mw2-dialog3-roger-that",
-    src: "/audio/mw2-dialog3-roger-that.mp3",
+    src: assetUrl("/audio/mw2-dialog3-roger-that.mp3"),
     kind: "short",
     durationSec: 1.108,
     loadingDurationSec: 3.108,
@@ -708,7 +710,7 @@ export const RADIO_TRACKS: readonly RadioTrackConfig[] = [
   },
   {
     id: "mw3-radio-chatter",
-    src: "/audio/mw3-radio-chatter.wav",
+    src: assetUrl("/audio/mw3-radio-chatter.wav"),
     kind: "long",
     durationSec: 8.925,
     loadingDurationSec: 10.925,
@@ -902,7 +904,7 @@ export const RADIO_TRACKS: readonly RadioTrackConfig[] = [
   },
   {
     id: "mw2-dialog4-copy-that",
-    src: "/audio/mw2-dialog4-copy-that.mp3",
+    src: assetUrl("/audio/mw2-dialog4-copy-that.mp3"),
     kind: "short",
     durationSec: 1.088,
     loadingDurationSec: 3.088,
@@ -937,7 +939,7 @@ export const RADIO_TRACKS: readonly RadioTrackConfig[] = [
   },
   {
     id: "mw2-dialog2-roger",
-    src: "/audio/mw2-dialog2-roger.mp3",
+    src: assetUrl("/audio/mw2-dialog2-roger.mp3"),
     kind: "short",
     durationSec: 0.998,
     loadingDurationSec: 2.998,
@@ -970,7 +972,7 @@ export const RADIO_TRACKS: readonly RadioTrackConfig[] = [
   },
   {
     id: "mw2-dialog1-over",
-    src: "/audio/mw2-dialog1-over.mp3",
+    src: assetUrl("/audio/mw2-dialog1-over.mp3"),
     kind: "short",
     durationSec: 0.888,
     loadingDurationSec: 2.888,

@@ -1,3 +1,5 @@
+import { assetUrl } from '@/lib/assets';
+
 export interface PartnerLogoItem {
   id: string;
   alt: string;
@@ -7,7 +9,7 @@ export interface PartnerLogoItem {
   lightHover: string;
 }
 
-const logoPath = (fileName: string) => `/brand/logo/${encodeURI(fileName)}`;
+const logoPath = (fileName: string) => assetUrl(`/brand/logo/${encodeURI(fileName)}`);
 
 export const PARTNER_LOGO_ITEMS: PartnerLogoItem[] = [
   {

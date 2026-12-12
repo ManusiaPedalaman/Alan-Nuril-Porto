@@ -2,7 +2,7 @@
 
 @font-face {
   font-family: 'Ragick';
-  src: url('/fonts/Ragick-Light.ttf?v=2') format('truetype');
+  src: url('https://porto-andm-assets.alanuril-andm.workers.dev/fonts/Ragick-Light.ttf?v=2') format('truetype');
   font-weight: 100 350;
   font-style: normal;
   font-display: swap;
@@ -10,7 +10,7 @@
 
 @font-face {
   font-family: 'Ragick';
-  src: url('/fonts/Ragick-Regular.ttf?v=2') format('truetype');
+  src: url('https://porto-andm-assets.alanuril-andm.workers.dev/fonts/Ragick-Regular.ttf?v=2') format('truetype');
   font-weight: 400 900;
   font-style: normal;
   font-display: swap;

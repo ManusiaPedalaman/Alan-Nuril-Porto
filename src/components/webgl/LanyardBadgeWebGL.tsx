@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { useLanguage } from '@/context/LanguageContext';
+import { assetUrl } from '@/lib/assets';
 import { initPerformanceBootstrap, isPageActivityAllowed, subscribePageActivity } from '@/lib/performance';
 
 function drawRoundedRectPath(
@@ -906,7 +907,7 @@ export function LanyardBadgeWebGL() {
               }}
             >
               <img
-                src="/brand/saweria-qr.svg"
+                src={assetUrl('/brand/saweria-qr.svg')}
                 alt="Saweria QR ANDM"
                 draggable={false}
                 decoding="async"

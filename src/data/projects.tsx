@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useLanguage } from '@/context/LanguageContext';
+import { assetUrl } from '@/lib/assets';
 import { ALL_PROJECTS } from './projectsData';
 
 export * from './projectsData';
@@ -43,7 +44,7 @@ export function ProjectMockupArt({ projectId }: { projectId: string }) {
       }}
     >
       <img
-        src="/projects/bacold-bg.jpg"
+        src={assetUrl('/projects/bacold-bg.jpg')}
         alt="Bacold Frozen Food preview"
         loading="lazy"
         decoding="async"

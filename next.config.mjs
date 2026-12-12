@@ -1,13 +1,19 @@
 /** @type {import('next').NextConfig} */
 const isDev = process.env.NODE_ENV !== 'production';
+const assetCdnOrigin = (
+  process.env.NEXT_PUBLIC_ASSET_BASE_URL ||
+  'https://porto-andm-assets.alanuril-andm.workers.dev'
+).replace(/\/+$/, '');
+const assetCdnHost = new URL(assetCdnOrigin).hostname;
 
 const ContentSecurityPolicy = `
   default-src 'self';
   script-src 'self' ${isDev ? "'unsafe-eval' " : ''}'unsafe-inline';
   style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-  img-src 'self' blob: data: https:;
-  font-src 'self' https://fonts.gstatic.com data:;
-  connect-src 'self';
+  img-src 'self' ${assetCdnOrigin} blob: data: https:;
+  media-src 'self' ${assetCdnOrigin} blob:;
+  font-src 'self' https://fonts.gstatic.com ${assetCdnOrigin} data:;
+  connect-src 'self' ${assetCdnOrigin};
   frame-ancestors 'none';
   base-uri 'self';
   form-action 'self';
@@ -68,6 +74,13 @@ const nextConfig = {
   compress: true,
   images: {
     formats: ['image/avif', 'image/webp'],
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: assetCdnHost,
+        pathname: '/**',
+      },
+    ],
   },
   async headers() {
     return [

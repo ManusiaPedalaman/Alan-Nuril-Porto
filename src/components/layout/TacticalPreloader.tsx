@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import styles from './TacticalPreloader.module.css';
+import { assetUrl } from '@/lib/assets';
 import { initPerformanceBootstrap } from '@/lib/performance';
 import {
   RADIO_BAND_FREQS,
@@ -11,7 +12,7 @@ import {
   type SubtitleCue,
 } from '@/data/radioTracksData';
 
-const GLITCH_SFX_SRC = '/audio/transition-glitch.mp3';
+const GLITCH_SFX_SRC = assetUrl('/audio/transition-glitch.mp3');
 const TRACK_STORAGE_KEY = 'andm_preloader_track_idx';
 const TACTICAL_SEEN_SESSION_KEY = 'andm_tactical_preloader_seen';
 const RING_RADIUS = 166;
@@ -1080,7 +1081,7 @@ export function TacticalPreloader() {
       </svg>
 
       <audio ref={audioRef} src={activeTrack?.src} preload="auto" crossOrigin="anonymous" />
-      <audio ref={glitchAudioRef} src={GLITCH_SFX_SRC} preload="auto" />
+      <audio ref={glitchAudioRef} src={GLITCH_SFX_SRC} preload="auto" crossOrigin="anonymous" />
 
       {/* Main Loading Screen Visual Layer (slices & tears off on Burst 2a) */}
       <div className={shellClass}>
@@ -1089,7 +1090,7 @@ export function TacticalPreloader() {
         {/* World Map Silhouette Background */}
         <div className={styles.worldMapLayer} aria-hidden="true">
           <img
-            src="/maps/world-map-preloader.png"
+            src={assetUrl('/maps/world-map-preloader.png')}
             alt=""
             className={styles.worldMapImg}
             draggable={false}

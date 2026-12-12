@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
 import { siteConfig } from '@/config/site';
+import { ASSET_CDN_BASE, assetUrl } from '@/lib/assets';
 import { Navbar } from '@/components/layout/Navbar';
 import { DisableContextMenu } from '@/components/layout/DisableContextMenu';
 import { RefreshToHomeRedirect } from '@/components/layout/RefreshToHomeRedirect';
@@ -43,10 +44,10 @@ export const metadata: Metadata = {
   description: siteConfig.description,
   icons: {
     icon: [
-      { url: '/brand/favicon.svg?v=3', type: 'image/svg+xml' },
+      { url: assetUrl('/brand/favicon.svg?v=3'), type: 'image/svg+xml' },
     ],
-    shortcut: ['/brand/favicon.svg?v=3'],
-    apple: ['/brand/favicon.svg?v=3'],
+    shortcut: [assetUrl('/brand/favicon.svg?v=3')],
+    apple: [assetUrl('/brand/favicon.svg?v=3')],
   },
   keywords: [
     'Creative Developer',
@@ -94,6 +95,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={ragick.variable}>
+      <head>
+        <link rel="preconnect" href={ASSET_CDN_BASE} crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href={ASSET_CDN_BASE} />
+      </head>
       <body className={ragick.className}>
         <LanguageProvider>
           <DisableContextMenu />

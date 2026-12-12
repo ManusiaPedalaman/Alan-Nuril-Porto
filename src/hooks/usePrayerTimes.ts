@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { assetUrl } from '@/lib/assets';
 
 export type PrayerKey = 'subuh' | 'terbit' | 'dzuhur' | 'ashar' | 'maghrib' | 'isya';
 export type WajibPrayerKey = 'subuh' | 'dzuhur' | 'ashar' | 'maghrib' | 'isya';
@@ -68,12 +69,18 @@ const ADZAN_AUDIO_DURATIONS_SEC: Record<string, number> = {
 const completedSlotsInPageLoad = new Set<string>();
 const runtimeAudioDurations = new Map<string, number>();
 
+function normalizeAudioKey(audioSrc: string): string {
+  const idx = audioSrc.indexOf('/audio/');
+  return idx >= 0 ? audioSrc.slice(idx) : audioSrc;
+}
+
 export function getAdzanAudioDurationSec(audioSrc: string): number {
   const cached = runtimeAudioDurations.get(audioSrc);
   if (cached && Number.isFinite(cached) && cached > 0) {
     return cached;
   }
-  return ADZAN_AUDIO_DURATIONS_SEC[audioSrc] ?? DEFAULT_ADZAN_AUDIO_DURATION_SEC;
+  const key = normalizeAudioKey(audioSrc);
+  return ADZAN_AUDIO_DURATIONS_SEC[audioSrc] ?? ADZAN_AUDIO_DURATIONS_SEC[key] ?? DEFAULT_ADZAN_AUDIO_DURATION_SEC;
 }
 
 export function getAdzanWindowSec(audioSrc: string): number {
@@ -95,27 +102,27 @@ function isInitialPreloaderBusy(): boolean {
 const WAJIB_ORDER: WajibPrayerKey[] = ['subuh', 'dzuhur', 'ashar', 'maghrib', 'isya'];
 
 export const SUBUH_AUDIO_POOL = [
-  '/audio/adzan/subuh-1.mp3',
-  '/audio/adzan/subuh-2.mp3',
-  '/audio/adzan/subuh-3.mp3',
-  '/audio/adzan/subuh-4.mp3',
-  '/audio/adzan/subuh-5.mp3',
+  assetUrl('/audio/adzan/subuh-1.mp3'),
+  assetUrl('/audio/adzan/subuh-2.mp3'),
+  assetUrl('/audio/adzan/subuh-3.mp3'),
+  assetUrl('/audio/adzan/subuh-4.mp3'),
+  assetUrl('/audio/adzan/subuh-5.mp3'),
 ] as const;
 
 export const REGULAR_AUDIO_POOL = [
-  '/audio/adzan/adzan-1.mp3',
-  '/audio/adzan/adzan-2.mp3',
-  '/audio/adzan/adzan-3.mp3',
-  '/audio/adzan/adzan-4.mp3',
-  '/audio/adzan/adzan-5.mp3',
-  '/audio/adzan/adzan-6.mp3',
-  '/audio/adzan/adzan-7.mp3',
-  '/audio/adzan/adzan-8.mp3',
-  '/audio/adzan/adzan-9.mp3',
-  '/audio/adzan/adzan-10.mp3',
-  '/audio/adzan/adzan-11.mp3',
-  '/audio/adzan/adzan-12.mp3',
-  '/audio/adzan/adzan-13.mp3',
+  assetUrl('/audio/adzan/adzan-1.mp3'),
+  assetUrl('/audio/adzan/adzan-2.mp3'),
+  assetUrl('/audio/adzan/adzan-3.mp3'),
+  assetUrl('/audio/adzan/adzan-4.mp3'),
+  assetUrl('/audio/adzan/adzan-5.mp3'),
+  assetUrl('/audio/adzan/adzan-6.mp3'),
+  assetUrl('/audio/adzan/adzan-7.mp3'),
+  assetUrl('/audio/adzan/adzan-8.mp3'),
+  assetUrl('/audio/adzan/adzan-9.mp3'),
+  assetUrl('/audio/adzan/adzan-10.mp3'),
+  assetUrl('/audio/adzan/adzan-11.mp3'),
+  assetUrl('/audio/adzan/adzan-12.mp3'),
+  assetUrl('/audio/adzan/adzan-13.mp3'),
 ] as const;
 
 const REGULAR_SLOTS: Exclude<WajibPrayerKey, 'subuh'>[] = [
@@ -321,6 +328,7 @@ export function usePrayerTimes() {
     async (src: string) => {
       stopAudio();
       const audio = new Audio(src);
+      audio.crossOrigin = 'anonymous';
       audio.preload = 'auto';
       audioRef.current = audio;
 

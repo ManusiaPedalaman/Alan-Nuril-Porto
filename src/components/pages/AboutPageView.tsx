@@ -10,6 +10,7 @@ import { SplitText } from '@/components/ui/SplitText';
 import { useLanguage } from '@/context/LanguageContext';
 import { ProjectMockupArt } from '@/data/projects';
 import { useViewportActive } from '@/hooks/useViewportActive';
+import { assetUrl } from '@/lib/assets';
 import { getPerformanceProfile, isPageActivityAllowed, subscribePageActivity } from '@/lib/performance';
 
 interface ExperienceRow {
@@ -40,11 +41,11 @@ const EXPERIENCE_ITEMS: ExperienceRow[] = [
     roleId: 'Pengembang UI/UX',
     period: 'Jul 2025 - Dec 2025',
     periodId: 'Jul 2025 - Des 2025',
-    badgeDark: '/brand/experience/masa-magang-dark.svg',
-    badgeLight: '/brand/experience/masa-magang-light.svg',
+    badgeDark: assetUrl('/brand/experience/masa-magang-dark.svg'),
+    badgeLight: assetUrl('/brand/experience/masa-magang-light.svg'),
     previewLabel: 'Internship Photo',
     previewLabelId: 'Foto Magang',
-    previewImage: '/projects/magang-ordo.jpg',
+    previewImage: assetUrl('/projects/magang-ordo.jpg'),
     previewObjectPosition: 'center 58%',
     bullets: [
       'Designed user flows, wireframes, and interactive UI prototypes in Figma for real product teams',
@@ -65,11 +66,11 @@ const EXPERIENCE_ITEMS: ExperienceRow[] = [
     roleId: 'Pengembang Website Sekolah',
     period: '08 - 17 Nov 2025',
     periodId: '08 - 17 Nov 2025',
-    badgeDark: '/brand/experience/infra-dark.svg',
-    badgeLight: '/brand/experience/infra-light.svg',
+    badgeDark: assetUrl('/brand/experience/infra-dark.svg'),
+    badgeLight: assetUrl('/brand/experience/infra-light.svg'),
     previewLabel: 'Website\nSMKN 2',
     previewLabelId: 'Website\nSMKN 2',
-    previewImage: '/projects/smkn2-infra.jpg',
+    previewImage: assetUrl('/projects/smkn2-infra.jpg'),
     bullets: [
       'Designed and built an official school information website representing SMKN 2 Surabaya for Competition INFRA',
       'Structured clear academic profiles, news highlights, and student-friendly navigation under tight sprint deadlines',
@@ -89,11 +90,11 @@ const EXPERIENCE_ITEMS: ExperienceRow[] = [
     roleId: 'Pengembang Website Pramuka SMKN 2 Surabaya | UKK',
     period: 'Nov 2025 - Feb 2026',
     periodId: 'Nov 2025 - Feb 2026',
-    badgeDark: '/brand/experience/ambalan-dark.svg',
-    badgeLight: '/brand/experience/ambalan-light.svg',
+    badgeDark: assetUrl('/brand/experience/ambalan-dark.svg'),
+    badgeLight: assetUrl('/brand/experience/ambalan-light.svg'),
     previewLabel: 'Website\nAmbalan',
     previewLabelId: 'Website\nAmbalan',
-    previewImage: '/projects/ambalan.jpg',
+    previewImage: assetUrl('/projects/ambalan.jpg'),
     bullets: [
       'Engineered the official digital portal for Ambalan Gajah Mada - Tribuana Tungga Dewi SMKN 2 Surabaya',
       'Built member authentication, Recharts analytics dashboards, report exports, and Supabase + Prisma integration',
@@ -113,8 +114,8 @@ const EXPERIENCE_ITEMS: ExperienceRow[] = [
     roleId: 'Membuat Website E-commerce',
     period: 'Dec 2025 - Jan 2026',
     periodId: 'Des 2025 - Jan 2026',
-    badgeDark: '/brand/experience/test-praktik-dark.svg',
-    badgeLight: '/brand/experience/test-praktik-light.svg',
+    badgeDark: assetUrl('/brand/experience/test-praktik-dark.svg'),
+    badgeLight: assetUrl('/brand/experience/test-praktik-light.svg'),
     previewLabel: 'Website\nBacold',
     previewLabelId: 'Website\nBacold',
     previewProjectId: 'bacold-frozen-food',
@@ -137,11 +138,11 @@ const EXPERIENCE_ITEMS: ExperienceRow[] = [
     roleId: 'Pengembang Website Perusahaan Interior Rumah',
     period: 'Jan 2026 - Oct 2026',
     periodId: 'Jan 2026 - Okt 2026',
-    badgeDark: '/brand/experience/archevastu-dark.svg',
-    badgeLight: '/brand/experience/archevastu-light.svg',
+    badgeDark: assetUrl('/brand/experience/archevastu-dark.svg'),
+    badgeLight: assetUrl('/brand/experience/archevastu-light.svg'),
     previewLabel: 'Website\nArchevastu',
     previewLabelId: 'Website\nArchevastu',
-    previewImage: '/projects/archevastu.jpg',
+    previewImage: assetUrl('/projects/archevastu.jpg'),
     bullets: [
       'Built the company profile and interactive project showcase website for Archevastu home interior studio',
       'Crafted refined typography and smooth scroll galleries highlighting architectural and interior spaces',
@@ -161,11 +162,11 @@ const EXPERIENCE_ITEMS: ExperienceRow[] = [
     roleId: 'Jual Beli Produk Fashion DYFA',
     period: 'Jun 2026 - Oct 2026',
     periodId: 'Jun 2026 - Okt 2026',
-    badgeDark: '/brand/experience/sales-marketing-dark.svg',
-    badgeLight: '/brand/experience/sales-marketing-light.svg',
+    badgeDark: assetUrl('/brand/experience/sales-marketing-dark.svg'),
+    badgeLight: assetUrl('/brand/experience/sales-marketing-light.svg'),
     previewLabel: 'Work Photo',
     previewLabelId: 'Foto Kerja',
-    previewImage: '/projects/sales-dyfa.jpg',
+    previewImage: assetUrl('/projects/sales-dyfa.jpg'),
     previewObjectPosition: 'center',
     bullets: [
       'Handled direct customer inquiries, fashion product sales, and order fulfillment for DYFA',
@@ -186,11 +187,11 @@ const EXPERIENCE_ITEMS: ExperienceRow[] = [
     roleId: 'Desainer Produk DYFA',
     period: 'Oct 2026 - Present',
     periodId: 'Okt 2026 - Sekarang',
-    badgeDark: '/brand/experience/desainer-grafis-dark.svg',
-    badgeLight: '/brand/experience/desainer-grafis-light.svg',
+    badgeDark: assetUrl('/brand/experience/desainer-grafis-dark.svg'),
+    badgeLight: assetUrl('/brand/experience/desainer-grafis-light.svg'),
     previewLabel: 'Work Photo',
     previewLabelId: 'Foto Kerja',
-    previewImage: '/projects/desainer-dyfa.jpg',
+    previewImage: assetUrl('/projects/desainer-dyfa.jpg'),
     previewObjectPosition: 'center',
     bullets: [
       'Designed fashion apparel graphics, product mockups, and cohesive promotional visual assets for DYFA',
@@ -211,11 +212,11 @@ const EXPERIENCE_ITEMS: ExperienceRow[] = [
     roleId: 'Pengembang Website & Desainer Visual',
     period: 'Dec 2026 - Present',
     periodId: 'Des 2026 - Sekarang',
-    badgeDark: '/brand/experience/andm-dark.svg',
-    badgeLight: '/brand/experience/andm-light.svg',
+    badgeDark: assetUrl('/brand/experience/andm-dark.svg'),
+    badgeLight: assetUrl('/brand/experience/andm-light.svg'),
     previewLabel: 'Website\nANDM',
     previewLabelId: 'Website\nANDM',
-    previewImage: '/projects/andm-website.jpg',
+    previewImage: assetUrl('/projects/andm-website.jpg'),
     previewObjectPosition: 'center',
     bullets: [
       'Engineered interactive WebGL shaders, kinetic typography, and bespoke web experiences with Next.js and TypeScript',
@@ -699,7 +700,7 @@ function loadCompiledMapPaths(): Promise<CompiledMapPaths | null> {
   if (cachedMapPaths) return Promise.resolve(cachedMapPaths);
   if (cachedMapPromise) return cachedMapPromise;
 
-  cachedMapPromise = fetch('/maps/surabaya-zoom-map.json')
+  cachedMapPromise = fetch(assetUrl('/maps/surabaya-zoom-map.json'))
     .then((res) => {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return res.json() as Promise<ZoomMapJson>;
@@ -1430,45 +1431,45 @@ const MEMORY_EXPERIENCE_ITEMS: MemoryExperienceItem[] = [
     id: 'organisasi',
     labelId: 'Organisasi',
     labelEn: 'Organization',
-    iconDark: '/brand/memory/organisasi-dark.svg',
-    iconLight: '/brand/memory/organisasi-light.svg',
-    image: '/brand/memory/card-organisasi.webp',
+    iconDark: assetUrl('/brand/memory/organisasi-dark.svg'),
+    iconLight: assetUrl('/brand/memory/organisasi-light.svg'),
+    image: assetUrl('/brand/memory/card-organisasi.webp'),
     placeholderColor: '#f3f3f4',
   },
   {
     id: 'magang',
     labelId: 'Magang',
     labelEn: 'Internship',
-    iconDark: '/brand/memory/magang-dark.svg',
-    iconLight: '/brand/memory/magang-light.svg',
-    image: '/brand/memory/card-magang.webp',
+    iconDark: assetUrl('/brand/memory/magang-dark.svg'),
+    iconLight: assetUrl('/brand/memory/magang-light.svg'),
+    image: assetUrl('/brand/memory/card-magang.webp'),
     placeholderColor: '#f3f3f4',
   },
   {
     id: 'lomba',
     labelId: 'Lomba',
     labelEn: 'Competition',
-    iconDark: '/brand/memory/lomba-dark.svg',
-    iconLight: '/brand/memory/lomba-light.svg',
-    image: '/brand/memory/card-lomba.webp',
+    iconDark: assetUrl('/brand/memory/lomba-dark.svg'),
+    iconLight: assetUrl('/brand/memory/lomba-light.svg'),
+    image: assetUrl('/brand/memory/card-lomba.webp'),
     placeholderColor: '#f3f3f4',
   },
   {
     id: 'sekolah',
     labelId: 'Sekolah',
     labelEn: 'School',
-    iconDark: '/brand/memory/sekolah-dark.svg',
-    iconLight: '/brand/memory/sekolah-light.svg',
-    image: '/brand/memory/card-sekolah.webp',
+    iconDark: assetUrl('/brand/memory/sekolah-dark.svg'),
+    iconLight: assetUrl('/brand/memory/sekolah-light.svg'),
+    image: assetUrl('/brand/memory/card-sekolah.webp'),
     placeholderColor: '#f3f3f4',
   },
   {
     id: 'kerja',
     labelId: 'Kerja',
     labelEn: 'Work',
-    iconDark: '/brand/memory/kerja-dark.svg',
-    iconLight: '/brand/memory/kerja-light.svg',
-    image: '/brand/memory/card-kerja.webp',
+    iconDark: assetUrl('/brand/memory/kerja-dark.svg'),
+    iconLight: assetUrl('/brand/memory/kerja-light.svg'),
+    image: assetUrl('/brand/memory/card-kerja.webp'),
     placeholderColor: '#f3f3f4',
   },
 ];
@@ -1833,7 +1834,7 @@ export function AboutPageView() {
                 }}
               >
                 <img
-                  src="/projects/alan-profile.jpg"
+                  src={assetUrl('/projects/alan-profile.jpg')}
                   alt="Alan Nuril D.M"
                   width={86}
                   height={86}

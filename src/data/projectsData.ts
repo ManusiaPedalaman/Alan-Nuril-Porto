@@ -1,3 +1,5 @@
+import { assetUrl } from '@/lib/assets';
+
 export type ProjectCategory = 'WEBAPP' | 'WEBSITE' | 'UI/UX' | 'DESIGN';
 
 export interface ProjectItem {
@@ -57,7 +59,7 @@ export const ALL_PROJECTS: ProjectItem[] = [
     tags: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Framer Motion', 'Lenis'],
     liveUrl: 'https://archevastu-architecture.my.id/',
     repoUrl: 'https://github.com/ManusiaPedalaman/Archevastu-Architecture',
-    imageSrc: '/projects/archevastu.jpg',
+    imageSrc: assetUrl('/projects/archevastu.jpg'),
   },
   {
     id: 'databel',
@@ -81,7 +83,7 @@ export const ALL_PROJECTS: ProjectItem[] = [
     tags: ['Next.js', 'TypeScript', 'Gemini AI', 'ExcelJS', 'Tailwind CSS'],
     liveUrl: 'https://da-tabel.vercel.app',
     repoUrl: 'https://github.com/ManusiaPedalaman/DaTabel',
-    imageSrc: '/projects/databel.jpg',
+    imageSrc: assetUrl('/projects/databel.jpg'),
   },
   {
     id: 'ambalan-smkn2-surabaya',
@@ -105,7 +107,7 @@ export const ALL_PROJECTS: ProjectItem[] = [
     tags: ['Next.js', 'TypeScript', 'Supabase', 'Prisma', 'Framer Motion'],
     liveUrl: 'https://demo-ambalan-smkn-2-surabaya.vercel.app/',
     repoUrl: 'https://github.com/ManusiaPedalaman/Demo_Ambalan_SMKN_2_Surabaya',
-    imageSrc: '/projects/ambalan.jpg',
+    imageSrc: assetUrl('/projects/ambalan.jpg'),
   },
   {
     id: 'bacold-frozen-food',
